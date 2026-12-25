@@ -31,10 +31,24 @@
         .btn-letra.ativo { background: #00d2ff; color: #000; border-color: #00d2ff; }
         .item-resultado { background: #2a2a2a; padding: 12px; margin-bottom: 12px; border-radius: 10px; border-left: 6px solid #00d2ff; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s; box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
         .item-resultado:active { background: #333; }
+        .item-resultado.curta { border-left-color: #ff5252; background: #351719; border: 1px solid #ff5252; border-left-width: 6px; }
         .item-resultado img { width: 95px; height: 65px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
         .info-resultado { flex: 1; display: flex; flex-direction: column; text-align: left; }
         .info-resultado .titulo-video { font-size: 15px; font-weight: bold; line-height: 1.2; color: #fff; }
         .info-resultado .nome-canal { font-size: 13px; color: #00d2ff; margin-top: 4px; font-weight: bold; }
+        .duracao-txt { display: block; margin-top: 5px; font-size: 12px; font-weight: bold; color: #ffd54f; }
+        .duracao-txt.alerta { color: #ff8a80; }
+        .alerta-curta { display: inline-block; width: fit-content; margin-top: 6px; padding: 4px 8px; background: #b31217; color: #fff; border: 1px solid #ff7777; border-radius: 6px; font-size: 11px; font-weight: 800; }
+
+        .secao-fila-pedidos { margin-top: 22px; display: flex; flex-direction: column; gap: 16px; }
+        .box-lista-votacao { background: #16161b; border: 1px solid #32323d; border-radius: 12px; padding: 14px; }
+        .box-lista-votacao h3 { margin: 0 0 10px; font-size: 16px; color: #ffeb3b; border-bottom: 1px solid #2b2b35; padding-bottom: 8px; }
+        .item-fila-votacao { background: #23232c; border-left: 5px solid #e52d27; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+        .item-fila-votacao.pedido { border-left-color: #00d2ff; }
+        .item-fila-votacao.curta { border-left-color: #ff5252; background: #31191c; }
+        .item-fila-votacao .titulo { font-size: 14px; font-weight: bold; color: #fff; }
+        .item-fila-votacao .cantor { font-size: 12px; color: #ccc; margin-top: 3px; }
+
         #fundo-modal-cantor { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 500; }
         #modal-cantor { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 25px; border-radius: 14px; z-index: 501; box-shadow: 0 10px 30px rgba(0,0,0,0.9); width: 90%; max-width: 450px; color: #fff; border: 2px solid #00d2ff; text-align: center; box-sizing: border-box; }
         #modal-cantor h2 { color: #00d2ff; font-size: 22px; margin-top: 0; margin-bottom: 15px; }
@@ -89,10 +103,21 @@
         <button class="btn-voltar" onclick="mostrarAba('menu')">⬅️ Voltar ao Menu</button>
         <h2 style="color: #ffeb3b;">📩 Escolha sua Música</h2>
         <button class="btn-catalogo" onclick="mostrarAba('catalogo')">🗂️ Explorar Catálogo de Músicas</button>
-        <p style="font-size: 16px; color: #ccc; margin-bottom: 15px;">Ou pesquise livremente no YouTube:</p>
+        <p style="font-size: 16px; color: #ccc; margin-bottom: 15px;">Ou pesquise livremente no YouTube (sempre versão karaokê):</p>
         <input type="text" id="campoBusca" placeholder="Ex: Evidências Chitãozinho..." autocomplete="off" autocorrect="off" spellcheck="false">
         <button class="btn-busca" onclick="buscarMusica()">🔍 Buscar no YouTube</button>
         <div id="resultados"></div>
+
+        <div class="secao-fila-pedidos">
+            <div class="box-lista-votacao">
+                <h3>📋 Fila Atual (<span id="qtd-fila-votacao">0</span>)</h3>
+                <div id="lista-fila-votacao"><p style="color:#888;font-size:13px;">Nenhuma música na fila.</p></div>
+            </div>
+            <div class="box-lista-votacao">
+                <h3>📩 Pedidos Pendentes (<span id="qtd-pedidos-votacao">0</span>)</h3>
+                <div id="lista-pedidos-votacao"><p style="color:#888;font-size:13px;">Nenhum pedido pendente.</p></div>
+            </div>
+        </div>
     </div>
     <div class="card" id="aba-catalogo" style="display: none;">
         <button class="btn-voltar" onclick="mostrarAba('pedir')">⬅️ Voltar para a Busca</button>
@@ -140,7 +165,7 @@
         <input type="text" id="input-nome-cantor" placeholder="Digite seu nome ou dupla..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
         <div class="botoes-modal-cantor"><button onclick="confirmarPedidoComCantor()" class="btn-confirmar">Confirmar</button><button onclick="fecharModalCantor()" class="btn-cancelar">Cancelar</button></div>
     </div>
-    <div class="versao-app-cliente">v2.10</div>
+    <div class="versao-app-cliente">v2.11</div>
     <div id="notificacao">✅ Pedido enviado ao DJ!</div>
     <script>
         const firebaseConfig = {
@@ -155,6 +180,8 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         const API_KEY = 'AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4';
+        const LIMITE_CURTA = 120;
+
         let idsVideosBloqueados = new Set();
         try {
             const idsSalvos = JSON.parse(localStorage.getItem('idsVideosBloqueados') || '[]');
@@ -165,11 +192,39 @@
             idsVideosBloqueados = new Set(Object.keys(bloqueios).filter(id => !!bloqueios[id]));
             try { localStorage.setItem('idsVideosBloqueados', JSON.stringify([...idsVideosBloqueados])); } catch (erro) {}
         });
+
         let idCantorAtual = null;
         let votoPendente = null;
         let musicasCatalogo = [];
         let musicaPendenteYouTube = null;
         let canaisFavoritos = ["Muramatsu Karaoke", "Tequila Karaoke", "Versão Karaokê"];
+
+        function escapar(s) {
+            return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function fmtDur(seg) {
+            const s = Number(seg);
+            if (!Number.isFinite(s) || s <= 0) return 'Tempo não informado';
+            const t = Math.floor(s), m = Math.floor(t / 60), r = t % 60;
+            return `${m}:${String(r).padStart(2, '0')}`;
+        }
+        function ehCurta(seg) {
+            const s = Number(seg);
+            return Number.isFinite(s) && s > 0 && s < LIMITE_CURTA;
+        }
+        function duracaoIsoParaSegundos(iso) {
+            const match = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || '');
+            return match ? (Number(match[1]||0)*3600 + Number(match[2]||0)*60 + Number(match[3]||0)) : null;
+        }
+        async function obterDuracoesVideos(ids) {
+            const unicos = [...new Set((ids || []).filter(id => /^[A-Za-z0-9_-]{11}$/.test(id)))];
+            if (!unicos.length) return {};
+            const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${unicos.join(',')}&key=${API_KEY}`);
+            const dados = await res.json();
+            const mapa = {};
+            (dados.items || []).forEach(v => { mapa[v.id] = duracaoIsoParaSegundos(v.contentDetails?.duration); });
+            return mapa;
+        }
 
         database.ref('configSistema/canaisFavoritos').on('value', snap => {
             if (snap.exists() && Array.isArray(snap.val())) canaisFavoritos = snap.val();
@@ -177,6 +232,48 @@
         database.ref('configSistema/bloqueado').on('value', snap => {
             const telaBlq = document.getElementById('tela-bloqueio-propaganda');
             if (telaBlq) telaBlq.style.display = snap.val() ? 'flex' : 'none';
+        });
+
+        // Fila e Pedidos na página de votação com tempo visível
+        database.ref('backupFila').on('value', snap => {
+            const fila = Array.isArray(snap.val()) ? snap.val() : [];
+            const qtd = document.getElementById('qtd-fila-votacao');
+            const div = document.getElementById('lista-fila-votacao');
+            if (qtd) qtd.textContent = fila.length;
+            if (!div) return;
+            if (!fila.length) { div.innerHTML = '<p style="color:#888;font-size:13px;">Nenhuma música na fila.</p>'; return; }
+            div.innerHTML = fila.map((m, i) => {
+                const curta = ehCurta(m.duracaoSegundos);
+                return `
+                    <div class="item-fila-votacao ${curta ? 'curta' : ''}">
+                        <div class="titulo">${i + 1}º — ${escapar(m.titulo || 'Música')}</div>
+                        <div class="cantor">🎤 ${escapar(m.cantor || 'Convidados')}</div>
+                        <span class="duracao-txt ${curta ? 'alerta' : ''}">⏱️ Tempo: ${fmtDur(m.duracaoSegundos)}</span>
+                        ${curta ? '<span class="alerta-curta">⚠️ Esta música pode não estar completa</span>' : ''}
+                    </div>
+                `;
+            }).join('');
+        });
+
+        database.ref('pedidos').on('value', snap => {
+            const lista = [];
+            snap.forEach(ch => { const v = ch.val(); if (v && typeof v === 'object') lista.push({ key: ch.key, ...v }); });
+            const qtd = document.getElementById('qtd-pedidos-votacao');
+            const div = document.getElementById('lista-pedidos-votacao');
+            if (qtd) qtd.textContent = lista.length;
+            if (!div) return;
+            if (!lista.length) { div.innerHTML = '<p style="color:#888;font-size:13px;">Nenhum pedido pendente.</p>'; return; }
+            div.innerHTML = lista.map(p => {
+                const curta = ehCurta(p.duracaoSegundos);
+                return `
+                    <div class="item-fila-votacao pedido ${curta ? 'curta' : ''}">
+                        <div class="titulo">🎵 ${escapar(p.titulo || 'Música')}</div>
+                        <div class="cantor">🎤 ${escapar(p.cantor || 'Convidados')}</div>
+                        <span class="duracao-txt ${curta ? 'alerta' : ''}">⏱️ Tempo: ${fmtDur(p.duracaoSegundos)}</span>
+                        ${curta ? '<span class="alerta-curta">⚠️ Esta música pode não estar completa</span>' : ''}
+                    </div>
+                `;
+            }).join('');
         });
 
         function mostrarAba(aba) {
@@ -217,7 +314,7 @@
                 if (!f || !f.imagemBase64 || !f.cantor) return;
                 const safeBase64 = f.imagemBase64.replace(/'/g, "\\'");
                 const safeCantor = f.cantor.replace(/'/g, "\\'");
-                html += `<div class="item-foto-galeria"><img src="${f.imagemBase64}" alt="Foto"><p>${f.cantor}</p><div style="display:flex; gap:5px; justify-content:center; padding-bottom:6px;"><button onclick="visualizarFotoModal('${safeBase64}', '${safeCantor}')" class="btn-ver-foto">Ver / Salvar</button></div></div>`;
+                html += `<div class="item-foto-galeria"><img src="${f.imagemBase64}" alt="Foto"><p>${escapar(f.cantor)}</p><div style="display:flex; gap:5px; justify-content:center; padding-bottom:6px;"><button onclick="visualizarFotoModal('${safeBase64}', '${safeCantor}')" class="btn-ver-foto">Ver / Salvar</button></div></div>`;
             });
             galeria.innerHTML = html || '<span style="color:#777; font-size:14px; grid-column: 1/-1;">Nenhuma foto tirada ainda hoje.</span>';
         });
@@ -283,7 +380,7 @@
             div.innerHTML = lista.map(m => {
                 const tituloEscapado = m.titulo.replace(/'/g,"\\'").replace(/"/g,'&quot;');
                 const cantorEscapado = m.cantor.replace(/'/g,"\\'").replace(/"/g,'&quot;');
-                return `<div class="item-resultado" onclick="selecionarDoCatalogo('${tituloEscapado}', '${cantorEscapado}')"><div class="info-resultado"><strong style="font-size:16px; display:block; margin-bottom:4px;">🎤 ${m.cantor}</strong><span style="font-size:14px; color:#fff; display:block;">🎵 ${m.titulo}</span>${m.inicio ? `<span style="font-size:12px; color:#aaa; margin-top:2px; display:block; font-style:italic;">📝 ${m.inicio}</span>` : ''}</div></div>`;
+                return `<div class="item-resultado" onclick="selecionarDoCatalogo('${tituloEscapado}', '${cantorEscapado}')"><div class="info-resultado"><strong style="font-size:16px; display:block; margin-bottom:4px;">🎤 ${escapar(m.cantor)}</strong><span style="font-size:14px; color:#fff; display:block;">🎵 ${escapar(m.titulo)}</span>${m.inicio ? `<span style="font-size:12px; color:#aaa; margin-top:2px; display:block; font-style:italic;">📝 ${escapar(m.inicio)}</span>` : ''}</div></div>`;
             }).join('');
         }
         function filtrarCatalogo() {
@@ -292,7 +389,7 @@
             if (!termo) { document.getElementById('btn-letra-TODOS').classList.add('ativo'); renderizarCatalogo(musicasCatalogo.slice(0,150)); return; }
             renderizarCatalogo(musicasCatalogo.filter(m => m.filtro.includes(termo)).slice(0,150));
         }
-        function selecionarDoCatalogo(titulo,cantor) { abrirModalCantor('catalogo_'+Date.now(),titulo+' - '+cantor); }
+        function selecionarDoCatalogo(titulo,cantor) { abrirModalCantor('catalogo_'+Date.now(),titulo+' - '+cantor, null); }
         window.onload = () => { carregarCatalogo(); };
         function liberarVoto() { document.getElementById('lista-botoes').style.display='block'; document.getElementById('confirmacao-voto').style.display='none'; document.getElementById('msg-agradecimento').style.display='none'; votoPendente=null; }
         function esconderVoto() { document.getElementById('lista-botoes').style.display='none'; document.getElementById('confirmacao-voto').style.display='none'; document.getElementById('msg-agradecimento').style.display='none'; votoPendente=null; }
@@ -301,74 +398,118 @@
         function cancelarVoto() { votoPendente=null; document.getElementById('confirmacao-voto').style.display='none'; document.getElementById('lista-botoes').style.display='block'; }
         function confirmarVoto() { if (!votoPendente || !idCantorAtual) return; database.ref('votosAtual').push({tipo:votoPendente}); localStorage.setItem('voto_'+idCantorAtual,'sim'); bloquearVoto(); }
         document.getElementById('campoBusca').addEventListener('keypress', e => { if (e.key==='Enter') buscarMusica(); });
+
         async function buscarMusica() {
-            const termo=document.getElementById('campoBusca').value;
+            const termo = document.getElementById('campoBusca').value.trim();
             if (!termo) return alert('Digite o nome de uma música!');
-            const div=document.getElementById('resultados'); div.innerHTML='<p style="text-align:center; color:#00d2ff; font-size:16px;">Buscando no YouTube...</p>';
-            const query=encodeURIComponent(termo+' karaoke -oficial -clipe -live');
-            const url=`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=10&q=${query}&type=video&key=${API_KEY}`;
+            const div = document.getElementById('resultados');
+            div.innerHTML = '<p style="text-align:center; color:#00d2ff; font-size:16px;">Buscando versão karaokê no YouTube...</p>';
+            const query = encodeURIComponent(termo + ' karaoke -oficial -clipe -live');
+            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=20&q=${query}&type=video&key=${API_KEY}`;
             try {
-                const res=await fetch(url); const dados=await res.json(); div.innerHTML='';
-                const videosDisponiveis=(Array.isArray(dados.items) ? dados.items : [])
-                    .filter(v => !idsVideosBloqueados.has(String(v.id?.videoId || '')));
-                if (videosDisponiveis.length===0) { div.innerHTML='<p style="color:#e52d27; font-size:16px;">Nenhum vídeo disponível encontrado. Tente outro termo.</p>'; return; }
-                const itensOrdenados=[...videosDisponiveis].sort((a,b) => {
-                    const indexA=canaisFavoritos.findIndex(c => a.snippet.title.toLowerCase().includes(c.toLowerCase()) || a.snippet.channelTitle.toLowerCase().includes(c.toLowerCase()));
-                    const indexB=canaisFavoritos.findIndex(c => b.snippet.title.toLowerCase().includes(c.toLowerCase()) || b.snippet.channelTitle.toLowerCase().includes(c.toLowerCase()));
-                    if(indexA!==-1 && indexB!==-1) return indexA-indexB; if(indexA!==-1) return -1; if(indexB!==-1) return 1; return 0;
+                const res = await fetch(url);
+                const dados = await res.json();
+                div.innerHTML = '';
+                const brutos = (Array.isArray(dados.items) ? dados.items : []).filter(v => v && v.id && v.id.videoId && !idsVideosBloqueados.has(String(v.id.videoId)));
+                if (!brutos.length) { div.innerHTML = '<p style="color:#e52d27; font-size:16px;">Nenhum vídeo disponível encontrado. Tente outro termo.</p>'; return; }
+                let mapaDur = {};
+                try { mapaDur = await obterDuracoesVideos(brutos.map(v => v.id.videoId)); } catch (e) {}
+
+                const norm = t => String(t || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+                const ehKaraoke = v => {
+                    const txt = norm((v.snippet?.title || '') + ' ' + (v.snippet?.channelTitle || ''));
+                    return txt.includes('karaoke') || txt.includes('playback') || txt.includes('instrumental');
+                };
+                const karaokeLista = brutos.filter(ehKaraoke);
+                const base = karaokeLista.length ? karaokeLista : brutos;
+                const completos = base.filter(v => !ehCurta(mapaDur[v.id.videoId]));
+                const listaFinal = completos.length ? completos : base;
+
+                const itensOrdenados = [...listaFinal].sort((a, b) => {
+                    const indexA = canaisFavoritos.findIndex(c => {
+                        const fc = norm(c);
+                        return fc && (norm(a.snippet.title).includes(fc) || norm(a.snippet.channelTitle).includes(fc));
+                    });
+                    const indexB = canaisFavoritos.findIndex(c => {
+                        const fc = norm(c);
+                        return fc && (norm(b.snippet.title).includes(fc) || norm(b.snippet.channelTitle).includes(fc));
+                    });
+                    return (indexA < 0 ? 999 : indexA) - (indexB < 0 ? 999 : indexB);
                 });
-                itensOrdenados.slice(0,6).forEach(v => {
-                    const btn=document.createElement('div'); btn.className='item-resultado';
-                    btn.innerHTML=`<img src="${v.snippet.thumbnails.default.url}" alt="Thumb"><div class="info-resultado"><span class="titulo-video">${v.snippet.title}</span><span class="nome-canal">🎤 ${v.snippet.channelTitle}</span></div>`;
-                    btn.onclick=()=>abrirModalCantor(v.id.videoId,v.snippet.title); div.appendChild(btn);
+
+                itensOrdenados.slice(0, 8).forEach(v => {
+                    const seg = mapaDur[v.id.videoId] || null;
+                    const curta = ehCurta(seg);
+                    const btn = document.createElement('div');
+                    btn.className = curta ? 'item-resultado curta' : 'item-resultado';
+                    btn.innerHTML = `
+                        <img src="${escapar(v.snippet.thumbnails.default.url)}" alt="Thumb">
+                        <div class="info-resultado">
+                            <span class="titulo-video">${escapar(v.snippet.title)}</span>
+                            <span class="nome-canal">🎤 ${escapar(v.snippet.channelTitle)}</span>
+                            <span class="duracao-txt ${curta ? 'alerta' : ''}">⏱️ Tempo: ${fmtDur(seg)}</span>
+                            ${curta ? '<span class="alerta-curta">⚠️ Esta música pode não estar completa</span>' : ''}
+                        </div>
+                    `;
+                    btn.onclick = () => abrirModalCantor(v.id.videoId, v.snippet.title, seg);
+                    div.appendChild(btn);
                 });
-            } catch(err) { div.innerHTML="<p style='color:#e52d27; font-size:16px;'>Erro ao buscar.</p>"; }
+            } catch (err) { div.innerHTML = "<p style='color:#e52d27; font-size:16px;'>Erro ao buscar.</p>"; }
         }
-        function abrirModalCantor(videoId,titulo) {
-            musicaPendenteYouTube={videoId,titulo};
-            const input=document.getElementById('input-nome-cantor');
-            input.value='';
-            document.getElementById('fundo-modal-cantor').style.display='block';
-            document.getElementById('modal-cantor').style.display='block';
+        function abrirModalCantor(videoId, titulo, duracaoSegundos = null) {
+            musicaPendenteYouTube = { videoId, titulo, duracaoSegundos };
+            const input = document.getElementById('input-nome-cantor');
+            input.value = '';
+            document.getElementById('fundo-modal-cantor').style.display = 'block';
+            document.getElementById('modal-cantor').style.display = 'block';
             input.focus();
         }
-        function fecharModalCantor() { musicaPendenteYouTube=null; document.getElementById('fundo-modal-cantor').style.display='none'; document.getElementById('modal-cantor').style.display='none'; }
+        function fecharModalCantor() { musicaPendenteYouTube = null; document.getElementById('fundo-modal-cantor').style.display = 'none'; document.getElementById('modal-cantor').style.display = 'none'; }
         async function confirmarPedidoComCantor() {
-            const nomeCantor=document.getElementById('input-nome-cantor').value.trim() || 'Convidados';
+            const nomeCantor = document.getElementById('input-nome-cantor').value.trim() || 'Convidados';
             if (musicaPendenteYouTube) {
                 try {
-                    await database.ref('pedidos').push({videoId:musicaPendenteYouTube.videoId,titulo:musicaPendenteYouTube.titulo,cantor:nomeCantor});
-                    document.getElementById('campoBusca').value=''; document.getElementById('resultados').innerHTML='';
-                    fecharModalCantor(); mostrarAba('menu');
-                    const notif=document.getElementById('notificacao'); notif.style.display='block'; setTimeout(()=>notif.style.display='none',3000);
-                } catch(err) { alert('Não foi possível enviar o pedido. Verifique a conexão e tente novamente.'); }
+                    await database.ref('pedidos').push({
+                        videoId: musicaPendenteYouTube.videoId,
+                        titulo: musicaPendenteYouTube.titulo,
+                        cantor: nomeCantor,
+                        duracaoSegundos: musicaPendenteYouTube.duracaoSegundos || null
+                    });
+                    document.getElementById('campoBusca').value = '';
+                    document.getElementById('resultados').innerHTML = '';
+                    fecharModalCantor();
+                    mostrarAba('menu');
+                    const notif = document.getElementById('notificacao');
+                    notif.style.display = 'block';
+                    setTimeout(() => notif.style.display = 'none', 3000);
+                } catch (err) { alert('Não foi possível enviar o pedido. Verifique a conexão e tente novamente.'); }
             }
         }
         function processarFotoNativa(input) {
             if (!input.files || !input.files[0]) return;
-            const cantor=document.getElementById('cli-foto-cantor').value.trim();
+            const cantor = document.getElementById('cli-foto-cantor').value.trim();
             if (!cantor || ['Palco Livre','Aguardando...','Apuração de Nota'].includes(cantor)) { alert('Aguarde uma música iniciar para tirar a foto oficial!'); input.value=''; return; }
-            const reader=new FileReader();
-            reader.onload=function(e) {
-                const img=new Image();
-                img.onload=function() {
-                    const canvas=document.getElementById('canvas-foto'); const larguraFoto=img.width; const alturaFoto=img.height;
-                    const margemBorda=Math.floor(larguraFoto*0.06); const alturaRodape=Math.floor(alturaFoto*0.28);
-                    canvas.width=larguraFoto+(margemBorda*2); canvas.height=alturaFoto+(margemBorda*2)+alturaRodape;
-                    const ctx=canvas.getContext('2d'); ctx.fillStyle='#0a0a12'; ctx.fillRect(0,0,canvas.width,canvas.height);
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.getElementById('canvas-foto'); const larguraFoto = img.width; const alturaFoto = img.height;
+                    const margemBorda = Math.floor(larguraFoto*0.06); const alturaRodape = Math.floor(alturaFoto*0.28);
+                    canvas.width = larguraFoto+(margemBorda*2); canvas.height = alturaFoto+(margemBorda*2)+alturaRodape;
+                    const ctx = canvas.getContext('2d'); ctx.fillStyle='#0a0a12'; ctx.fillRect(0,0,canvas.width,canvas.height);
                     ctx.drawImage(img,margemBorda,margemBorda,larguraFoto,alturaFoto);
                     ctx.shadowColor='#00d2ff'; ctx.shadowBlur=25; ctx.strokeStyle='#00d2ff'; ctx.lineWidth=10; ctx.strokeRect(margemBorda-4,margemBorda-4,larguraFoto+8,alturaFoto+8);
                     ctx.shadowColor='#ff007f'; ctx.shadowBlur=15; ctx.strokeStyle='#ffeb3b'; ctx.lineWidth=4; ctx.strokeRect(margemBorda+4,margemBorda+4,larguraFoto-8,alturaFoto-8); ctx.shadowBlur=0;
-                    const yRodape=(margemBorda*2)+alturaFoto; ctx.fillStyle='rgba(10, 10, 15, 0.95)'; ctx.fillRect(0,yRodape,larguraFoto+(margemBorda*2),alturaRodape);
-                    const dataFormatada=new Date().toLocaleDateString('pt-BR');
+                    const yRodape = (margemBorda*2)+alturaFoto; ctx.fillStyle='rgba(10, 10, 15, 0.95)'; ctx.fillRect(0,yRodape,larguraFoto+(margemBorda*2),alturaRodape);
+                    const dataFormatada = new Date().toLocaleDateString('pt-BR');
                     ctx.fillStyle='#ffeb3b'; ctx.font=`bold ${Math.max(26,Math.floor(larguraFoto*0.055))}px Arial`; ctx.fillText('🍻 PARADA 10.95 BAR',margemBorda+20,yRodape+(alturaRodape*0.35));
                     ctx.fillStyle='#ffffff'; ctx.font=`bold ${Math.max(22,Math.floor(larguraFoto*0.045))}px Arial`; ctx.fillText(`🎤 Voz: ${cantor}`,margemBorda+20,yRodape+(alturaRodape*0.68));
                     ctx.fillStyle='#00d2ff'; ctx.font=`bold ${Math.max(15,Math.floor(larguraFoto*0.032))}px Arial`; ctx.fillText(`📅 ${dataFormatada}`,margemBorda+20,yRodape+(alturaRodape*0.90));
-                    const imagemBase64=canvas.toDataURL('image/jpeg',0.9);
+                    const imagemBase64 = canvas.toDataURL('image/jpeg',0.9);
                     database.ref('fotosDia').push({cantor,imagemBase64,timestamp:Date.now()});
                     alert('Foto oficial salva e vinculada a '+cantor+'!'); input.value='';
                 };
-                img.src=e.target.result;
+                img.src = e.target.result;
             };
             reader.readAsDataURL(input.files[0]);
         }
