@@ -5,7 +5,7 @@ controle.html
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Controle Remoto DJ - Karaokê | v2.0</title>
+    <title>Controle Remoto DJ - Karaokê | v2.1</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -87,7 +87,7 @@ controle.html
     <div id="tela-login">
         <div class="login-card">
             <h1>🎛️ Controle DJ</h1>
-            <p>Karaokê Parada 10.95 · v2.0</p>
+            <p>Karaokê Parada 10.95 · v2.1</p>
             <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="username">
             <input type="password" id="login-pass" placeholder="Senha" autocomplete="current-password">
             <button onclick="entrar()">Entrar</button>
@@ -96,7 +96,7 @@ controle.html
     </div>
 
     <div class="topo">
-        <h2>🎛️ Controle Remoto <span class="topo-badge">v2.0</span></h2>
+        <h2>🎛️ Controle Remoto <span class="topo-badge">v2.1</span></h2>
         <button class="btn-sair" onclick="sair()">Sair</button>
     </div>
 
@@ -109,8 +109,9 @@ controle.html
                 <div class="grid-controles">
                     <button class="btn-ctrl btn-azul" onclick="enviarComando({acao:'pausar'})">⏯️ Play / Pause</button>
                     <button class="btn-ctrl" onclick="enviarComando({acao:'retroceder'})">⏪ -10 seg</button>
+                    <button class="btn-ctrl" onclick="enviarComando({acao:'reiniciar'})">⏮️ Início</button>
                     <button class="btn-ctrl btn-amarelo" onclick="enviarComando({acao:'finalizar'})">⏭️ Finalizar e Nota</button>
-                    <button class="btn-ctrl btn-verde" onclick="enviarComando({acao:'proxima'})">▶️ Próxima da Fila</button>
+                    <button class="btn-ctrl btn-verde" style="grid-column: 1 / -1;" onclick="enviarComando({acao:'proxima'})">▶️ Próxima da Fila</button>
                 </div>
             </div>
 
@@ -238,7 +239,7 @@ controle.html
             </div>
         </div>
 
-        <div class="rodape-versao">Controle Remoto DJ · Versão 2.0 (compatível com Painel Versão 19)</div>
+        <div class="rodape-versao">Controle Remoto DJ · Versão 2.1 (compatível com Painel Versão 21)</div>
     </div>
 
     <nav class="nav-bottom">
@@ -569,7 +570,7 @@ controle.html
         });
 
         function escapar(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-        function escaparAttr(s) { return String(s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+        function escaparAttr(s) { return String(s || '').replace(/\/g,'\\').replace(/'/g,"\'").replace(/"/g,'&quot;'); }
     </script>
 </body>
 </html>
