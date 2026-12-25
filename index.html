@@ -1,11 +1,11 @@
-index-versao-10.html
+index-versao-11.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 10</title>
+    <title>Painel do DJ - Karaokê | Versão 11</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-10.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 10</span>
+        <span>Versão 11</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2174,6 +2174,7 @@ index-versao-10.html
         let preloadedVideoId = null;
         let preloadSlot = null;
         let preloadBufferCapturado = 0;
+        let transicaoParaPreloadEmAndamento = false;
         let preloadStatus = 'vazio'; // 'vazio', 'carregando', 'pronto'
 
         function getPlayerAtivo() { return slotAtivo === 'A' ? playerA : playerB; }
@@ -2279,6 +2280,7 @@ index-versao-10.html
         }
 
         function preCarregarProximaDaFila() {
+            if (transicaoParaPreloadEmAndamento) return;
             if (!playerA || !playerB || !Array.isArray(filaDeReproducao) || filaDeReproducao.length === 0) {
                 preloadedVideoId = null;
                 preloadStatus = 'vazio';
@@ -2923,6 +2925,7 @@ index-versao-10.html
                 preloadSlot = null;
                 preloadStatus = 'vazio';
                 preloadPct = 0;
+                transicaoParaPreloadEmAndamento = false;
                 pararMonitorPreload();
                 atualizarVisibilidadeSlotsTV();
                 try {
@@ -2951,6 +2954,7 @@ index-versao-10.html
                     } catch (e) {}
                 }, 1200);
             } else {
+                transicaoParaPreloadEmAndamento = false;
                 atualizarTelaFila();
                 player = getPlayerAtivo() || playerA;
                 atualizarVisibilidadeSlotsTV();
@@ -3030,8 +3034,11 @@ index-versao-10.html
             operacaoFilaEmAndamento = true;
             musicaFalhaPendente = null;
             erroTratadoDaFilaId = null;
+            if (preloadedVideoId && musicaEscolhida && String(musicaEscolhida.videoId || '').trim() === preloadedVideoId) {
+                transicaoParaPreloadEmAndamento = true;
+            }
             persistirFilaLocal();
-            atualizarTelaFila();
+            atualizarTelaFila(false, transicaoParaPreloadEmAndamento);
             iniciarMusica(musicaEscolhida, !estavaAguardandoMusica);
             if (timerOperacaoFila) clearTimeout(timerOperacaoFila);
             timerOperacaoFila = setTimeout(() => {
@@ -3045,10 +3052,13 @@ index-versao-10.html
             if (musicaFalhaPendente) return;
             if (filaDeReproducao.length > 0) {
                 const proxima = filaDeReproducao[0];
+                if (preloadedVideoId && proxima && String(proxima.videoId || '').trim() === preloadedVideoId) {
+                    transicaoParaPreloadEmAndamento = true;
+                }
                 salvarFaixaEmReproducao(proxima);
                 filaDeReproducao.shift();
                 persistirFilaLocal();
-                atualizarTelaFila();
+                atualizarTelaFila(false, transicaoParaPreloadEmAndamento);
                 iniciarMusica(proxima);
             } else {
                 musicaAtual = null;
@@ -3063,7 +3073,7 @@ index-versao-10.html
             }
         }
 
-        function atualizarTelaFila(ignorarBackup = false) {
+        function atualizarTelaFila(ignorarBackup = false, pularPreload = false) {
             filaDeReproducao = normalizarFila(filaDeReproducao);
             persistirFilaLocal();
             if (!ignorarBackup) {
@@ -3094,8 +3104,10 @@ index-versao-10.html
             atualizarResumoFila();
             verificarLimiteHorario();
             buscarDuracoesPendentesFila();
-            preCarregarProximaDaFila();
-            atualizarBadgePreloadFila();
+            if (!pularPreload && !transicaoParaPreloadEmAndamento) {
+                preCarregarProximaDaFila();
+                atualizarBadgePreloadFila();
+            }
             
             if (telaTV && !telaTV.closed) {
                 let proxOverlay = telaTV.document.getElementById('proximo-overlay');
@@ -3303,4 +3315,4 @@ index-versao-10.html
     </script>
 </body>
 </html>
-Exibindo index-versao-10.html…
+Exibindo index-versao-11.html…
