@@ -875,8 +875,6 @@
             let uInput = document.getElementById('login-usuario').value.trim().toLowerCase();
             const sInput = document.getElementById('login-senha').value.trim();
             if(!uInput || !sInput) return alert("Preencha usuário e senha!");
-
-            if (uInput === "leonard@parada.com.br") uInput = "leonard";
             if (uInput === "operador@parada.com.br") uInput = "operador";
 
             let encontrado = null;
@@ -1197,11 +1195,12 @@
             const limiteHoje = new Date(agora);
             limiteHoje.setHours(horaCorte, minutoCorte, 0, 0);
             const segundosRestantes = Math.max(0, Math.floor((limiteHoje.getTime() - agora.getTime()) / 1000));
-            const duracoes = Array.isArray(filaDeReproducao) ? filaDeReproducao
+            const listaFila = (typeof filaDeReproducao !== 'undefined' && Array.isArray(filaDeReproducao)) ? filaDeReproducao : [];
+            const duracoes = listaFila
                 .map(musica => Number(musica.duracaoSegundos))
-                .filter(segundos => Number.isFinite(segundos) && segundos > 0) : [];
+                .filter(segundos => Number.isFinite(segundos) && segundos > 0);
             const duracaoConhecida = duracoes.reduce((soma, segundos) => soma + segundos, 0);
-            const faltantes = Math.max(0, (Array.isArray(filaDeReproducao) ? filaDeReproducao.length : 0) - duracoes.length);
+            const faltantes = Math.max(0, listaFila.length - duracoes.length);
             const passouDoHorario = agora.getTime() >= limiteHoje.getTime();
             const fimEstimado = new Date(agora.getTime() + duracaoConhecida * 1000);
             const previsaoUltrapassa = passouDoHorario || (duracaoConhecida > 0 && duracaoConhecida >= segundosRestantes);
@@ -2814,7 +2813,7 @@
 
         function atualizarResumoFila() {
             const el = document.getElementById('resumo-fila');
-            if (!el) return;
+            if (!el || typeof filaDeReproducao === 'undefined') return;
             const total = filaDeReproducao.length;
             const duracoes = filaDeReproducao.map(m => Number(m.duracaoSegundos)).filter(s => Number.isFinite(s) && s > 0);
             const soma = duracoes.reduce((a,b) => a+b, 0);
@@ -2997,3 +2996,5 @@
     </script>
 </body>
 </html>
+
+            if (uInput === "leonard@parada.com.br") uInput = "leonard";
