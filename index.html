@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.61</title>
+    <title>Painel do DJ - Karaokê | v2.62</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -74,8 +74,10 @@
         .item-ranking:hover { background: #2a2a2a; }
         .ranking-cartao-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-width: 0; }
         .ranking-cartao-dados { flex: 1 1 auto; min-width: 0; }
-        .ranking-titulo { display: block; color: #fff; font-size: 14px; line-height: 1.4; font-weight: 800; overflow-wrap: anywhere; }
-        .ranking-cantor { display: block; margin-top: 5px; color: #c5c5c5; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+        .ranking-titulo { display: block; color: #fff; font-size: 15px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+        .ranking-cantor { display: block; margin-top: 5px; color: #aaa; font-size: 12px; line-height: 1.35; font-style: italic; overflow-wrap: anywhere; }
+        .item-tocando-agora .ranking-titulo { font-size: 15px; font-weight: 700; }
+        .item-tocando-agora .ranking-cantor { font-size: 12px; font-style: italic; color: #aaa; }
         .pontuacao { flex: 0 0 auto; min-width: 58px; padding: 5px 8px; box-sizing: border-box; border: 1px solid rgba(255,235,59,.35); border-radius: 8px; color: #ffeb3b; background: #171717; font-size: 24px; line-height: 1.1; font-weight: 900; text-align: center; }
         .pontuacao small { display: block; margin-bottom: 3px; color: #aaa; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
         .ranking-votos { margin-top: 12px; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #111; font-size: 12px; line-height: 1.8; text-align: center; }
@@ -338,7 +340,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.61</span>
+        <span>v2.62</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
