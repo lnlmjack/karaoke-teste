@@ -1,5 +1,3 @@
-controle-v2.2.html
-100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -88,8 +86,8 @@ controle-v2.2.html
         <div class="login-card">
             <h1>🎛️ Controle DJ</h1>
             <p>Karaokê Parada 10.95 · v2.2</p>
-            <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="username">
-            <input type="password" id="login-pass" placeholder="Senha" autocomplete="current-password">
+            <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="off">
+            <input type="password" id="login-pass" placeholder="Senha" autocomplete="off">
             <button type="button" id="btn-entrar-login" onclick="entrar()">Entrar</button>
             <div id="login-erro">Usuário ou senha incorretos.</div>
         </div>
@@ -251,6 +249,41 @@ controle-v2.2.html
     </nav>
 
     <script>
+        function entrar() {
+            const elUser = document.getElementById('login-user');
+            const elPass = document.getElementById('login-pass');
+            const elErro = document.getElementById('login-erro');
+            const elTela = document.getElementById('tela-login');
+            const u = (elUser ? elUser.value : '').trim().toLowerCase();
+            const p = (elPass ? elPass.value : '').trim();
+            if (u === 'leonard' && p === '123') {
+                try { localStorage.setItem('controleDJLogado', '1'); } catch (e) {}
+                if (elTela) {
+                    elTela.style.display = 'none';
+                    elTela.style.visibility = 'hidden';
+                    elTela.style.pointerEvents = 'none';
+                }
+                if (elErro) elErro.style.display = 'none';
+            } else if (elErro) {
+                elErro.textContent = 'Usuário ou senha incorretos. Use leonard / 123.';
+                elErro.style.display = 'block';
+            }
+        }
+        function sair() {
+            try { localStorage.removeItem('controleDJLogado'); } catch (e) {}
+            location.reload();
+        }
+        (function initLogin() {
+            try {
+                if (localStorage.getItem('controleDJLogado') === '1') {
+                    const elTela = document.getElementById('tela-login');
+                    if (elTela) elTela.style.display = 'none';
+                }
+            } catch (e) {}
+            const pass = document.getElementById('login-pass');
+            if (pass) pass.addEventListener('keypress', e => { if (e.key === 'Enter') entrar(); });
+        })();
+
         const firebaseConfig = {
             apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
             authDomain: "karaoke-parada.firebaseapp.com",
@@ -264,38 +297,6 @@ controle-v2.2.html
         const database = firebase.database();
         const API_KEY = 'AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4';
         const LIMITE_CURTA = 120;
-
-        function verificarSessao() {
-            try {
-                if (localStorage.getItem('controleDJLogado') === '1') {
-                    document.getElementById('tela-login').style.display = 'none';
-                }
-            } catch (e) {}
-        }
-        function entrar() {
-            const elUser = document.getElementById('login-user');
-            const elPass = document.getElementById('login-pass');
-            const elErro = document.getElementById('login-erro');
-            const elTela = document.getElementById('tela-login');
-            const u = (elUser ? elUser.value : '').trim().toLowerCase();
-            const p = (elPass ? elPass.value : '').trim();
-            if (u === 'leonard' && p === '123') {
-                try { localStorage.setItem('controleDJLogado', '1'); } catch (e) {}
-                if (elTela) elTela.style.setProperty('display', 'none', 'important');
-                if (elErro) elErro.style.display = 'none';
-            } else {
-                if (elErro) {
-                    elErro.textContent = 'Usuário ou senha incorretos. Use leonard / 123.';
-                    elErro.style.display = 'block';
-                }
-            }
-        }
-        function sair() {
-            try { localStorage.removeItem('controleDJLogado'); } catch (e) {}
-            location.reload();
-        }
-        document.getElementById('login-pass').addEventListener('keypress', e => { if (e.key === 'Enter') entrar(); });
-        verificarSessao();
 
         function mudarAba(nome, el) {
             document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
@@ -577,8 +578,7 @@ controle-v2.2.html
         });
 
         function escapar(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-        function escaparAttr(s) { return String(s || '').replace(/\/g,'\\').replace(/'/g,"\'").replace(/"/g,'&quot;'); }
+        function escaparAttr(s) { return String(s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
     </script>
 </body>
 </html>
-Exibindo controle-v2.2.html…
