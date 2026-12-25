@@ -1,11 +1,11 @@
-index-versao-5.html
+index-versao-6.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 5</title>
+    <title>Painel do DJ - Karaokê | Versão 6</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-5.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 5</span>
+        <span>Versão 6</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2248,20 +2248,13 @@ index-versao-5.html
                     ultimoPct = preloadPct;
                 }
 
-                if (ciclosSemAvanco >= 8 && !reestimulado && reserva && typeof reserva.playVideo === 'function') {
+                if (ciclosSemAvanco >= 6 && reserva) {
                     reestimulado = true;
                     ciclosSemAvanco = 0;
                     try {
-                        reserva.mute();
-                        reserva.setVolume(0);
-                        reserva.playVideo();
-                        setTimeout(() => {
-                            try {
-                                if (preloadedVideoId === vid && reserva && typeof reserva.pauseVideo === 'function') {
-                                    reserva.pauseVideo();
-                                }
-                            } catch (e) {}
-                        }, 900);
+                        if (typeof reserva.mute === 'function') reserva.mute();
+                        if (typeof reserva.setVolume === 'function') reserva.setVolume(0);
+                        if (typeof reserva.playVideo === 'function') reserva.playVideo();
                     } catch (e) {}
                 }
 
@@ -2275,8 +2268,8 @@ index-versao-5.html
 
                 atualizarBadgePreloadFila();
 
-                if (ticks >= 60) {
-                    if (preloadPct > 0) preloadStatus = 'pronto';
+                if (ticks >= 180 && preloadPct >= 99) {
+                    preloadStatus = 'pronto';
                     atualizarBadgePreloadFila();
                     pararMonitorPreload();
                 }
@@ -2389,11 +2382,11 @@ index-versao-5.html
                             if (f !== null && f > preloadPct) {
                                 preloadPct = f;
                             }
-                            // Só pausa o reserva após ele já ter acumulado ao menos ~12% de buffer ou após 2.5s
-                            if (e.data === 1 && r && typeof r.pauseVideo === 'function' && preloadPct >= 12) {
+                            // Mantém o reserva mudo e sem pausar para que o YouTube continue bufferizando sem parar
+                            if (r && (e.data === 1 || e.data === 3)) {
                                 try {
-                                    r.mute();
-                                    r.pauseVideo();
+                                    if (typeof r.mute === 'function') r.mute();
+                                    if (typeof r.setVolume === 'function') r.setVolume(0);
                                 } catch (err) {}
                             }
                             if (preloadPct >= 99) {
@@ -3305,4 +3298,4 @@ index-versao-5.html
     </script>
 </body>
 </html>
-Exibindo index-versao-5.html…
+Exibindo index-versao-6.html…
