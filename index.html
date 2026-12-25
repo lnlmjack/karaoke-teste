@@ -1,11 +1,11 @@
-index-versao-8.html
+index-versao-10.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 8</title>
+    <title>Painel do DJ - Karaokê | Versão 10</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-8.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 8</span>
+        <span>Versão 10</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2301,7 +2301,9 @@ index-versao-8.html
                 atualizarBadgePreloadFila();
                 return;
             }
-            if (preloadedVideoId === vid) {
+            if (preloadedVideoId === vid && preloadStatus !== 'vazio') {
+                const fAtual = lerFracaoBufferReserva();
+                if (fAtual !== null && fAtual > preloadPct) preloadPct = fAtual;
                 atualizarBadgePreloadFila();
                 return;
             }
@@ -2892,7 +2894,7 @@ index-versao-8.html
             database.ref('votosAtual').remove();
             database.ref('statusAtual').set({ cantor: m.cantor, titulo: m.titulo, id: Date.now() });
             musicaAtual = m; historicoDeReproducao.push(m);
-            atualizarTelaFila(); atualizarTelaHistorico(); atualizarTelaRanking();
+            atualizarTelaHistorico(); atualizarTelaRanking();
             
             if (telaTV && !telaTV.closed && m.cantor !== "Convidados") {
                 let overlay = telaTV.document.getElementById('cantor-overlay');
@@ -2912,15 +2914,9 @@ index-versao-8.html
 
             const pAnterior = getPlayerAtivo();
             const bufferAntesDaTroca = Math.max(preloadPct, lerFracaoBufferReserva() || 0);
-            const usouPreload = (preloadedVideoId === videoIdReal && playerA && playerB && preloadSlot && preloadSlot !== slotAtivo);
+            const usouPreload = (preloadedVideoId === videoIdReal && playerA && playerB && (preloadPct >= 1 || bufferAntesDaTroca >= 1));
             if (usouPreload) {
-                try {
-                    if (pAnterior) {
-                        if (typeof pAnterior.mute === 'function') pAnterior.mute();
-                        if (typeof pAnterior.pauseVideo === 'function') pAnterior.pauseVideo();
-                    }
-                } catch (e) {}
-                slotAtivo = preloadSlot;
+                slotAtivo = (preloadSlot && preloadSlot !== slotAtivo) ? preloadSlot : ((slotAtivo === 'A') ? 'B' : 'A');
                 player = getPlayerAtivo();
                 preloadBufferCapturado = bufferAntesDaTroca;
                 preloadedVideoId = null;
@@ -2936,7 +2932,13 @@ index-versao-8.html
                 } catch (e) {
                     console.warn('Falha ao dar play no slot pre-carregado:', e);
                 }
-                // Reaplica visibilidade após 150ms para evitar que o YouTube esconda o slot recém-ativado
+                try {
+                    if (pAnterior) {
+                        if (typeof pAnterior.mute === 'function') pAnterior.mute();
+                        if (typeof pAnterior.pauseVideo === 'function') pAnterior.pauseVideo();
+                    }
+                } catch (e) {}
+                atualizarTelaFila();
                 setTimeout(atualizarVisibilidadeSlotsTV, 150);
                 setTimeout(() => {
                     try {
@@ -2949,6 +2951,7 @@ index-versao-8.html
                     } catch (e) {}
                 }, 1200);
             } else {
+                atualizarTelaFila();
                 player = getPlayerAtivo() || playerA;
                 atualizarVisibilidadeSlotsTV();
                 if (player && typeof player.loadVideoById === 'function') {
@@ -3300,4 +3303,4 @@ index-versao-8.html
     </script>
 </body>
 </html>
-Exibindo index-versao-8.html…
+Exibindo index-versao-10.html…
