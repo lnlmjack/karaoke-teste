@@ -1,11 +1,11 @@
-index-versao-3.html
+index-versao-4.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 3</title>
+    <title>Painel do DJ - Karaokê | Versão 4</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-3.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 3</span>
+        <span>Versão 4</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2282,7 +2282,13 @@ index-versao-3.html
                 preloadPct = 0;
                 atualizarBadgePreloadFila();
                 if (typeof reserva.mute === 'function') reserva.mute();
-                reserva.cueVideoById(vid);
+                if (typeof reserva.setVolume === 'function') reserva.setVolume(0);
+                // Usa loadVideoById para forçar o YouTube a baixar o buffer de verdade
+                if (typeof reserva.loadVideoById === 'function') {
+                    reserva.loadVideoById({ videoId: vid, startSeconds: 0 });
+                } else {
+                    reserva.cueVideoById(vid);
+                }
                 iniciarMonitorPreload(vid);
             } catch (e) {
                 preloadStatus = 'vazio';
@@ -2341,8 +2347,22 @@ index-versao-3.html
             const criarEventos = (slot) => ({
                 'onStateChange': e => {
                     if (slot !== slotAtivo) {
-                        if ((e.data === 5 || e.data === 3 || e.data === 2) && preloadedVideoId) { const f = lerFracaoBufferReserva(); if (f !== null && f > preloadPct) preloadPct = f;
-                            preloadStatus = 'pronto';
+                        if (preloadedVideoId) {
+                            const r = getPlayerReserva();
+                            if (e.data === 1 && r && typeof r.pauseVideo === 'function') {
+                                try {
+                                    r.mute();
+                                    r.pauseVideo();
+                                    if (typeof r.seekTo === 'function') r.seekTo(0, true);
+                                } catch (err) {}
+                            }
+                            const f = lerFracaoBufferReserva();
+                            if (f !== null && f > preloadPct) {
+                                preloadPct = f;
+                            }
+                            if (preloadPct >= 10 || e.data === 2 || e.data === 5) {
+                                preloadStatus = preloadPct >= 100 ? 'pronto' : (preloadPct > 0 ? 'carregando' : 'pronto');
+                            }
                             atualizarBadgePreloadFila();
                         }
                         return;
@@ -2862,25 +2882,51 @@ index-versao-3.html
             m.videoId = videoIdReal;
             videoEsperadoNaReproducao = videoIdReal;
 
-            player = getPlayerAtivo() || playerA;
-            if (preloadedVideoId === videoIdReal) {
+            const pAnterior = getPlayerAtivo();
+            const usouPreload = (preloadedVideoId === videoIdReal && playerA && playerB);
+            if (usouPreload) {
+                try { if (pAnterior && typeof pAnterior.pauseVideo === 'function') pAnterior.pauseVideo(); } catch (e) {}
+                slotAtivo = (slotAtivo === 'A') ? 'B' : 'A';
+                player = getPlayerAtivo();
                 preloadedVideoId = null;
                 preloadStatus = 'vazio';
                 preloadPct = 0;
                 pararMonitorPreload();
-            }
-            atualizarVisibilidadeSlotsTV();
-            if (player && typeof player.loadVideoById === 'function') {
+                atualizarVisibilidadeSlotsTV();
                 try {
                     if (typeof player.unMute === 'function') player.unMute();
                     if (typeof player.setVolume === 'function') player.setVolume(100);
-                    player.loadVideoById(videoIdReal);
-                    player.playVideo();
+                    if (typeof player.seekTo === 'function') player.seekTo(0, true);
+                    if (typeof player.playVideo === 'function') player.playVideo();
                 } catch (e) {
-                    console.warn('Falha ao iniciar video na TV:', e);
+                    console.warn('Falha ao dar play no slot pre-carregado:', e);
+                }
+                setTimeout(() => {
+                    try {
+                        const st = (player && typeof player.getPlayerState === 'function') ? player.getPlayerState() : -1;
+                        if (st !== 1 && st !== 3 && typeof player.loadVideoById === 'function') {
+                            player.unMute();
+                            player.setVolume(100);
+                            player.loadVideoById(videoIdReal);
+                            player.playVideo();
+                        }
+                    } catch (e) {}
+                }, 1200);
+            } else {
+                player = getPlayerAtivo() || playerA;
+                atualizarVisibilidadeSlotsTV();
+                if (player && typeof player.loadVideoById === 'function') {
+                    try {
+                        if (typeof player.unMute === 'function') player.unMute();
+                        if (typeof player.setVolume === 'function') player.setVolume(100);
+                        player.loadVideoById(videoIdReal);
+                        player.playVideo();
+                    } catch (e) {
+                        console.warn('Falha ao iniciar video na TV:', e);
+                    }
                 }
             }
-            setTimeout(preCarregarProximaDaFila, 1500);
+            setTimeout(preCarregarProximaDaFila, 2000);
         }
 
         function iniciarMusica(m, ignorarPausa = false) {
@@ -3218,4 +3264,4 @@ index-versao-3.html
     </script>
 </body>
 </html>
-Exibindo index-versao-3.html…
+Exibindo index-versao-4.html…
