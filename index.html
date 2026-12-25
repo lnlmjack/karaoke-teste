@@ -1,11 +1,11 @@
-index-versao-20.html
+index-versao-21.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 20</title>
+    <title>Painel do DJ - Karaokê | Versão 21</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-20.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 20</span>
+        <span>Versão 21</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2851,6 +2851,16 @@ index-versao-20.html
             if (pAtivo && typeof pAtivo.seekTo === 'function') pAtivo.seekTo(Math.max(0, pAtivo.getCurrentTime() - 10), true);
         }
 
+        function reiniciarMusicaAtual() {
+            const pAtivo = getPlayerAtivo() || player;
+            if (pAtivo && typeof pAtivo.seekTo === 'function') {
+                try {
+                    pAtivo.seekTo(0, true);
+                    if (typeof pAtivo.playVideo === 'function') pAtivo.playVideo();
+                } catch (erro) {}
+            }
+        }
+
         function finalizarMusicaAgora() {
             if (!musicaAtual) return;
             encerramentoJaProcessadoNestaMusica = false;
@@ -3325,6 +3335,7 @@ index-versao-20.html
                         <span class="ranking-cantor">🎤 Voz: ${escaparTextoFila(musicaAtual.cantor || 'Convidados')}</span>
                         <div class="ranking-controles">
                             <button class="btn-acao" onclick="retrocederMusicaAtual()" style="font-size:18px;" title="Voltar 10 segundos" aria-label="Voltar 10 segundos">⏪</button>
+                            <button class="btn-acao" onclick="reiniciarMusicaAtual()" style="font-size:18px;" title="Voltar desde o início" aria-label="Voltar desde o início">⏮️</button>
                             <button class="btn-acao" onclick="pausarMusicaAtual()" style="font-size:18px;" title="Pausar ou continuar" aria-label="Pausar ou continuar">⏯️</button>
                             ${sistemaNotaAtivo && !notaJaGeradaNestaMusica ? `<button class="btn-acao" onclick="finalizarMusicaAgora()" style="flex:0 0 auto;width:auto;padding:0 9px;background:#ffc107;color:#111;border-color:#e0a800;font-size:12px;font-weight:bold;white-space:nowrap;" title="Finalizar música e mostrar nota" aria-label="Finalizar música e mostrar nota">⏭️ Finalizar</button>` : ''}
                         </div>
@@ -3363,6 +3374,8 @@ index-versao-20.html
                     pausarMusicaAtual();
                 } else if (cmd.acao === 'retroceder') {
                     retrocederMusicaAtual();
+                } else if (cmd.acao === 'reiniciar') {
+                    reiniciarMusicaAtual();
                 } else if (cmd.acao === 'finalizar') {
                     finalizarMusicaAgora();
                 } else if (cmd.acao === 'proxima') {
@@ -3483,4 +3496,4 @@ index-versao-20.html
     </script>
 </body>
 </html>
-Exibindo index-versao-20.html…
+Exibindo index-versao-21.html…
