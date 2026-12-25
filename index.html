@@ -1,11 +1,11 @@
-index-versao-16.html
+index-versao-17.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 16</title>
+    <title>Painel do DJ - Karaokê | Versão 17</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-16.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 16</span>
+        <span>Versão 17</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -1186,7 +1186,7 @@ index-versao-16.html
             const filaSegura = (typeof filaDeReproducao !== 'undefined' && Array.isArray(filaDeReproducao)) ? filaDeReproducao : [];
             const duracoes = filaSegura
                 .map(musica => Number(musica.duracaoSegundos))
-                .filter(segundos => Number.isFinite(segundos) && segundos > 0) : [];
+                .filter(segundos => Number.isFinite(segundos) && segundos > 0);
             const duracaoConhecida = duracoes.reduce((soma, segundos) => soma + segundos, 0);
             const faltantes = Math.max(0, (Array.isArray(filaDeReproducao) ? filaDeReproducao.length : 0) - duracoes.length);
             const passouDoHorario = agora.getTime() >= limiteHoje.getTime();
@@ -3404,4 +3404,4 @@ index-versao-16.html
     </script>
 </body>
 </html>
-Exibindo index-versao-16.html…
+Exibindo index-versao-17.html…
