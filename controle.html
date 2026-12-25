@@ -1,11 +1,11 @@
-controle-v2.5-v3.html
+controle-v2.9.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Controle Remoto DJ - Karaokê | v2.5</title>
+    <title>Controle Remoto DJ - Karaokê | v2.9</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -94,16 +94,18 @@ controle-v2.5-v3.html
     <div id="tela-login">
         <div class="login-card">
             <h1>🎛️ Controle DJ</h1>
-            <p>Karaokê Parada 10.95 · v2.5</p>
-            <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="username">
-            <input type="password" id="login-pass" placeholder="Senha" autocomplete="current-password">
-            <button type="button" id="btn-entrar-login" onclick="entrar()">Entrar</button>
+            <p>Karaokê Parada 10.95 · v2.9</p>
+            <form id="form-login" onsubmit="return entrar(event);">
+                <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="username">
+                <input type="password" id="login-pass" placeholder="Senha" autocomplete="current-password">
+                <button type="submit" id="btn-entrar-login">Entrar</button>
+            </form>
             <div id="login-erro">Usuário ou senha incorretos.</div>
         </div>
     </div>
 
     <div class="topo">
-        <h2>🎛️ Controle Remoto <span class="topo-badge">v2.5</span></h2>
+        <h2>🎛️ Controle Remoto <span class="topo-badge">v2.9</span></h2>
         <button class="btn-sair" onclick="sair()">Sair</button>
     </div>
 
@@ -264,7 +266,7 @@ controle-v2.5-v3.html
             </div>
         </div>
 
-        <div class="rodape-versao">Controle Remoto DJ · Versão 2.5 (compatível com Painel Versão 21)</div>
+        <div class="rodape-versao">Controle Remoto DJ · Versão 2.9 (compatível com Painel Versão 21)</div>
     </div>
 
     <nav class="nav-bottom">
@@ -301,10 +303,13 @@ controle-v2.5-v3.html
             if (u === 'leonard' && p === '123') {
                 try { localStorage.setItem('controleDJLogado', '1'); } catch (e) {}
                 fecharTelaLogin();
-            } else if (elErro) {
+                return false;
+            }
+            if (elErro) {
                 elErro.textContent = 'Usuário ou senha incorretos. Use leonard / 123.';
                 elErro.style.display = 'block';
             }
+            return false;
         }
         function sair() {
             try { localStorage.removeItem('controleDJLogado'); } catch (e) {}
@@ -312,12 +317,15 @@ controle-v2.5-v3.html
         }
         document.addEventListener('DOMContentLoaded', () => {
             verificarSessao();
+            const form = document.getElementById('form-login');
             const btn = document.getElementById('btn-entrar-login');
-            const pass = document.getElementById('login-pass');
-            const user = document.getElementById('login-user');
+            if (form) form.addEventListener('submit', entrar);
             if (btn) btn.addEventListener('click', entrar);
-            if (pass) pass.addEventListener('keydown', e => { if (e.key === 'Enter') entrar(e); });
-            if (user) user.addEventListener('keydown', e => { if (e.key === 'Enter') entrar(e); });
+        });
+        document.addEventListener('click', e => {
+            if (e.target && e.target.id === 'btn-entrar-login') {
+                entrar(e);
+            }
         });
         verificarSessao();
 
@@ -735,4 +743,4 @@ controle-v2.5-v3.html
     </script>
 </body>
 </html>
-Exibindo controle-v2.5-v3.html…
+Exibindo controle-v2.9.html…
