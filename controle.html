@@ -1,11 +1,11 @@
-controle-v2.11.html
+controle-v2.12.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Controle Remoto DJ - Karaokê | v2.11</title>
+    <title>Controle Remoto DJ - Karaokê | v2.12</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -94,7 +94,7 @@ controle-v2.11.html
     <div id="tela-login">
         <div class="login-card">
             <h1>🎛️ Controle DJ</h1>
-            <p>Karaokê Parada 10.95 · v2.11</p>
+            <p>Karaokê Parada 10.95 · v2.12</p>
             <form id="form-login" onsubmit="return entrar(event);">
                 <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="username">
                 <input type="password" id="login-pass" placeholder="Senha" autocomplete="current-password">
@@ -105,7 +105,7 @@ controle-v2.11.html
     </div>
 
     <div class="topo">
-        <h2>🎛️ Controle Remoto <span class="topo-badge">v2.11</span></h2>
+        <h2>🎛️ Controle Remoto <span class="topo-badge">v2.12</span></h2>
         <button class="btn-sair" onclick="sair()">Sair</button>
     </div>
 
@@ -169,7 +169,13 @@ controle-v2.11.html
 
         <div id="aba-pedidos" class="aba">
             <div class="card">
-                <h3>📩 Pedidos pendentes (<span id="qtd-pedidos">0</span>)</h3>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+                    <h3 style="margin:0;">📩 Pedidos pendentes (<span id="qtd-pedidos">0</span>)</h3>
+                    <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:bold; color:#ffd54f; cursor:pointer;">
+                        <input type="checkbox" id="chk-auto-aprovar-ctrl" onchange="toggleAutoAprovarControle(this.checked)" style="width:18px; height:18px; accent-color:#28a745; cursor:pointer;">
+                        Auto-Aprovar
+                    </label>
+                </div>
                 <div id="lista-pedidos"></div>
             </div>
         </div>
@@ -266,7 +272,7 @@ controle-v2.11.html
             </div>
         </div>
 
-        <div class="rodape-versao">Controle Remoto DJ · Versão 2.11 (compatível com Painel Versão 21)</div>
+        <div class="rodape-versao">Controle Remoto DJ · Versão 2.12 (compatível com Painel Versão 21)</div>
     </div>
 
     <nav class="nav-bottom">
@@ -608,6 +614,22 @@ controle-v2.11.html
             document.getElementById('input-busca').value = '';
         }
 
+        let estadoAutoAprovar = false;
+        function toggleAutoAprovarControle(ativo) {
+            estadoAutoAprovar = !!ativo;
+            if (database) {
+                database.ref('configSistema/autoAprovar').set(estadoAutoAprovar).catch(() => {});
+            }
+            enviarComando({ acao: 'salvar_auto_aprovar', ativo: estadoAutoAprovar });
+        }
+        if (database) {
+            database.ref('configSistema/autoAprovar').on('value', s => {
+                estadoAutoAprovar = !!s.val();
+                const chk = document.getElementById('chk-auto-aprovar-ctrl');
+                if (chk) chk.checked = estadoAutoAprovar;
+            });
+        }
+
         let estadoBloqueado = false;
         database.ref('configSistema/bloqueado').on('value', s => {
             estadoBloqueado = !!s.val();
@@ -744,4 +766,4 @@ controle-v2.11.html
     </script>
 </body>
 </html>
-Exibindo controle-v2.11.html…
+Exibindo controle-v2.12.html…
