@@ -1,11 +1,11 @@
-index-v2.49-PRELOAD-BADGE.html
+index-v2.49-PRELOAD-FIX2.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-BADGE</title>
+    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-FIX2</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -389,7 +389,7 @@ index-v2.49-PRELOAD-BADGE.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>v2.49-PRELOAD-BADGE</span>
+        <span>v2.49-PRELOAD-FIX2</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2767,14 +2767,33 @@ index-v2.49-PRELOAD-BADGE.html
             m.videoId = videoIdReal;
             videoEsperadoNaReproducao = videoIdReal;
 
-            if (preloadedVideoId === videoIdReal && playerA && playerB) {
+            const usouPreload = (preloadedVideoId === videoIdReal && playerA && playerB);
+            if (usouPreload) {
                 slotAtivo = (slotAtivo === 'A') ? 'B' : 'A';
                 player = getPlayerAtivo();
                 preloadedVideoId = null;
+                preloadStatus = 'vazio';
                 atualizarVisibilidadeSlotsTV();
-                try { if (typeof player.unMute === 'function') player.unMute(); } catch (e) {}
+                try {
+                    if (typeof player.unMute === 'function') player.unMute();
+                    if (typeof player.setVolume === 'function') player.setVolume(100);
+                } catch (e) {}
                 if (typeof player.playVideo === 'function') player.playVideo();
+
+                setTimeout(() => {
+                    try {
+                        const estado = (player && typeof player.getPlayerState === 'function') ? player.getPlayerState() : -1;
+                        if (estado !== 1 && typeof player.loadVideoById === 'function') {
+                            player.loadVideoById(videoIdReal);
+                            player.playVideo();
+                        }
+                    } catch (e) {}
+                }, 1500);
             } else if (player && typeof player.loadVideoById === 'function') {
+                try {
+                    if (typeof player.unMute === 'function') player.unMute();
+                    if (typeof player.setVolume === 'function') player.setVolume(100);
+                } catch (e) {}
                 player.loadVideoById(videoIdReal);
                 player.playVideo();
             }
@@ -3116,4 +3135,4 @@ index-v2.49-PRELOAD-BADGE.html
     </script>
 </body>
 </html>
-Exibindo index-v2.49-PRELOAD-BADGE.html…
+Exibindo index-v2.49-PRELOAD-FIX2.html…
