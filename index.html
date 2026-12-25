@@ -12,20 +12,22 @@
         .topo-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
         .topo-botoes-acao { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .btn-topo-acao { padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; border: 1px solid #555; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; }
-        #btn-reset-tudo { background: #b31217; color: #fff; border-color: #ff5252; }
-        #btn-sair { background: transparent; color: #aaa; }
-        #btn-config { background: #ffc107; color: #000; border-color: #e0a800; display: inline-flex; }
-        #btn-manual { background: #333; color: #fff; }
-        #btn-central-fotos { background: #28a745; color: #fff; border-color: #218838; }
+        #btn-reset-tudo { background: #b31217; color: #fff; border-color: #ff5252; } #btn-reset-tudo:hover { background: #e52d27; }
+        #btn-sair { background: transparent; color: #aaa; } #btn-sair:hover { color: #fff; background: #e52d27; border-color: #e52d27; }
+        #btn-config { background: #ffc107; color: #000; border-color: #e0a800; display: none; } #btn-config:hover { background: #e0a800; }
+        #btn-manual { background: #333; color: #fff; } #btn-manual:hover { background: #444; border-color: #00d2ff; }
+        #btn-central-fotos { background: #28a745; color: #fff; border-color: #218838; } #btn-central-fotos:hover { background: #218838; }
         #btn-toggle-bloqueio { background: #28a745; color: #fff; border-color: #218838; }
         .area-botoes-topo { display: flex; gap: 15px; margin-bottom: 15px; }
         .btn-topo { flex: 1; padding: 15px; font-size: 16px; font-weight: bold; color: white; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: 0.3s; }
-        .btn-tv { background: #007bff; }
-        .btn-mic { background: #e52d27; text-align: center; display: flex; align-items: center; justify-content: center; }
+        .btn-tv { background: #007bff; } .btn-tv:hover { background: #0056b3; } .btn-tv.conectado { background: #17a2b8; pointer-events: none; }
+        .btn-mic { background: #e52d27; text-align: center; display: flex; align-items: center; justify-content: center; } .btn-mic:hover { filter: brightness(1.2); }
         .area-botoes-topo .btn-mic { flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 18px; }
         .barra-reacoes-dj { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; padding: 9px 12px; background: #18181b; border: 1px solid #303036; border-radius: 8px; }
         .barra-reacoes-titulo { font-size: 12px; font-weight: bold; color: #ddd; margin-right: 4px; }
-        .btn-reacao-dj { padding: 7px 12px; border-radius: 999px; border: 1px solid #52525b; background: #27272a; color: #fff; font-size: 13px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-reacao-dj { padding: 7px 12px; border-radius: 999px; border: 1px solid #52525b; background: #27272a; color: #fff; font-size: 13px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease; }
+        .btn-reacao-dj:hover { background: #3f3f46; border-color: #00d2ff; }
+        .btn-reacao-dj:active, .btn-reacao-dj.disparando { transform: scale(0.92); background: #e52d27; border-color: #ffeb3b; }
         .area-busca { display: flex; gap: 10px; margin-bottom: 15px; }
         input { flex: 1; padding: 12px; border-radius: 5px; border: none; font-size: 16px; }
         .btn-buscar { padding: 12px 25px; background: #e52d27; color: white; border: none; font-weight: bold; font-size: 16px; cursor: pointer; }
@@ -35,46 +37,222 @@
         .paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
         .painel { background: #1e1e1e; padding: 15px; border-radius: 8px; height: 450px; overflow-y: auto; overflow-x: hidden; position: relative; min-width: 0; box-sizing: border-box; }
         .item-resultado, .item-fila, .item-historico, .item-ranking { margin: 10px 0; padding: 12px; background: #333; border-radius: 5px; }
+        .item-resultado { cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px; position: relative; } .item-resultado:hover { background: #e52d27; }
+        .item-resultado img { width: 70px; height: 50px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+        .info-resultado { flex: 1; display: flex; flex-direction: column; }
+        .info-resultado .titulo-video { font-size: 13px; font-weight: bold; line-height: 1.2; }
+        .info-resultado .nome-canal { font-size: 11px; color: #00d2ff; margin-top: 4px; font-weight: bold; }
+        .duracao-video { display: block; margin-top: 5px; color: #ffd54f; font-size: 12px; font-weight: bold; }
+        .item-resultado.duracao-curta { border: 1px solid #ff5252; background: #351719; }
+        .aviso-duracao-curta { display: inline-block; width: fit-content; margin-top: 6px; padding: 4px 7px; color: #fff; background: #b31217; border: 1px solid #ff7777; border-radius: 4px; font-size: 11px; font-weight: 800; }
+        .duracao-video.duracao-alerta { color: #ff8a80; }
+        .fila-resumo { margin: 0 0 10px; padding: 9px 10px; background: #14232c; border: 1px solid #245568; border-radius: 6px; color: #dff7ff; font-size: 13px; line-height: 1.45; }
+        .fila-resumo strong { color: #00d2ff; }
+        .fila-resumo.incompleto { border-color: #8a6d1f; background: #29230f; color: #ffe9a8; }
+        .fila-resumo.limite-excedido { border-color: #ff5252; background: #351719; color: #ffe0e0; }
+        .aviso-busca-bloqueios { margin: 8px 0; padding: 8px; border-radius: 5px; background: #33220e; border: 1px solid #9b5d13; color: #ffd18a; font-size: 12px; }
+        .btn-bloquear-curta { margin-top: 7px; padding: 6px 9px; color: #fff; background: #9f1118; border: 1px solid #ff5252; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
+        .btn-bloquear-curta:hover { background: #c21a15; }
         .item-fila { border-left: 5px solid #e52d27; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; }
         .fila-dados { display: block; min-width: 0; width: 100%; }
-        .fila-titulo { font-size: 15px; line-height: 1.35; font-weight: bold; overflow-wrap: anywhere; }
+        .fila-titulo { font-size: 15px; line-height: 1.35; font-weight: bold; overflow-wrap: anywhere; word-break: normal; }
         .titulo-musica { display: block; width: 100%; min-width: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; box-sizing: border-box; }
         .nome-cantor { color: #aaa; font-size: 12px; display: block; font-style: italic; margin-top: 5px; overflow-wrap: anywhere; }
-        .botoes-acao { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; width: 100%; margin-top: 10px; }
-        .btn-acao { flex: 0 0 36px; width: 36px; height: 34px; display: inline-flex; align-items: center; justify-content: center; background: #444; color: #fff; border: 1px solid #555; border-radius: 5px; cursor: pointer; font-size: 16px; padding: 0; }
-        .fila-resumo { margin: 0 0 10px; padding: 9px 10px; background: #14232c; border: 1px solid #245568; border-radius: 6px; color: #dff7ff; font-size: 13px; line-height: 1.45; }
-        .btn-limpar-painel { background: #333; color: #aaa; border: none; font-size: 11px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+        .botoes-acao { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 7px; width: 100%; min-width: 0; margin-top: 10px; }
+        .btn-acao { flex: 0 0 36px; width: 36px; height: 34px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; background: #444; color: #fff; border: 1px solid #555; border-radius: 5px; cursor: pointer; font-size: 16px; padding: 0; transition: 0.2s; }
+        .btn-acao:hover { transform: translateY(-1px); background: #555; border-color: #00d2ff; }
+        .btn-mover-posicao { flex: 0 0 auto; width: auto; padding: 0 9px; font-size: 12px; font-weight: bold; }
         .item-historico { border-left: 5px solid #28a745; color: #888; font-size: 14px; background: #222; }
-        .item-ranking { display: block; border-left: 5px solid #ffeb3b; background: #222; font-size: 14px; cursor: pointer; }
-        #contador-votos { background: #e52d27; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px; cursor: pointer; display: inline-block; margin-bottom: 8px; }
-        .versao-app { position: fixed; bottom: 4px; right: 8px; font-size: 12px; color: #fff; opacity: 0.35; z-index: 200005; }
+        .item-ranking { display: block; min-width: 0; border-left: 5px solid #ffeb3b; background: #222; font-size: 14px; transition: 0.2s; cursor: pointer; box-sizing: border-box; }
+        .item-ranking:hover { background: #2a2a2a; }
+        .ranking-cartao-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-width: 0; }
+        .ranking-cartao-dados { flex: 1 1 auto; min-width: 0; }
+        .ranking-titulo { display: block; color: #fff; font-size: 14px; line-height: 1.4; font-weight: 800; overflow-wrap: anywhere; }
+        .ranking-cantor { display: block; margin-top: 5px; color: #c5c5c5; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+        .pontuacao { flex: 0 0 auto; min-width: 58px; padding: 5px 8px; box-sizing: border-box; border: 1px solid rgba(255,235,59,.35); border-radius: 8px; color: #ffeb3b; background: #171717; font-size: 24px; line-height: 1.1; font-weight: 900; text-align: center; }
+        .pontuacao small { display: block; margin-bottom: 3px; color: #aaa; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+        .ranking-votos { margin-top: 12px; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #111; font-size: 12px; line-height: 1.8; text-align: center; }
+        .ranking-votos-hint { margin-top: 8px; color: #777; font-size: 10px; text-align: right; }
+        .item-tocando-agora { display: block; min-width: 0; margin: 10px 0; padding: 12px; box-sizing: border-box; border-left: 5px solid #00d2ff; border-radius: 6px; background: #1a2634; font-size: 14px; }
+        .ranking-agora-label { display: block; margin-bottom: 4px; color: #00d2ff; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+        .ranking-controles { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 7px; width: 100%; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); }
+        #contador-votos { background: #e52d27; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.5); display: inline-block; }
+        #contador-votos:hover { transform: scale(1.05); background: #c21a15; }
+        #modal-votos { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 30px; border-radius: 12px; z-index: 200; box-shadow: 0 10px 40px rgba(0,0,0,0.9); border: 2px solid #e52d27; width: 300px; }
+        #modal-votos h2 { margin-top: 0; color: #fff; text-align: center; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .linha-voto { display: flex; justify-content: space-between; font-size: 20px; margin: 12px 0; border-bottom: 1px dashed #333; padding-bottom: 5px; }
+        #fundo-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); z-index: 199; }
+        .btn-limpar-painel { background: #333; color: #aaa; border: none; font-size: 11px; padding: 3px 8px; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        .btn-limpar-painel:hover { background: #e52d27; color: #fff; }
+        .estat-filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; background: #222; padding: 12px; border-radius: 8px; margin-bottom: 15px; }
+        .estat-filtros label { display: flex; flex-direction: column; gap: 5px; color: #aaa; font-size: 12px; flex: 1; min-width: 135px; }
+        .estat-filtros input { padding: 8px; border-radius: 5px; border: 1px solid #555; background: #111; color: #fff; box-sizing: border-box; }
+        .btn-estat-aplicar { padding: 9px 14px; background: #007bff; color: #fff; border: 0; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .estat-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+        .estat-cartao { background: #222; border: 1px solid #333; border-radius: 8px; padding: 12px; text-align: center; }
+        .estat-cartao strong { display: block; color: #00d2ff; font-size: 23px; margin-top: 5px; }
+        .estat-secao { background: #171717; border: 1px solid #333; border-radius: 8px; padding: 12px; margin: 12px 0; }
+        .estat-secao h3 { margin: 0 0 10px; color: #ffeb3b; font-size: 15px; }
+        .estat-grafico-barras { display: flex; align-items: flex-end; gap: 6px; height: 170px; overflow-x: auto; padding: 10px 2px 25px; border-bottom: 1px solid #444; }
+        .estat-barra-item { min-width: 42px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; position: relative; }
+        .estat-barra-valor { color: #fff; font-size: 10px; }
+        .estat-barra { width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #00d2ff, #007bff); }
+        .estat-barra-label { position: absolute; bottom: -22px; color: #aaa; font-size: 10px; white-space: nowrap; }
+        .estat-resumo-dia { display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid #292929; font-size: 12px; }
+        .estat-ranking-musicas { margin: 0; padding-left: 25px; }
+        .estat-ranking-musicas li { padding: 6px 4px; border-bottom: 1px solid #292929; color: #ddd; }
+        .estat-vazio { color: #888; font-size: 13px; text-align: center; padding: 15px; }
+        #modal-manual-conteudo { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 30px; border-radius: 12px; z-index: 300; box-shadow: 0 10px 40px rgba(0,0,0,0.9); border: 2px solid #00d2ff; width: 90%; max-width: 850px; max-height: 85vh; overflow-y: auto; color: #ddd; text-align: left; }
+        #fundo-modal-manual { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 299; }
+        .versao-app { position: fixed; bottom: 4px; right: 8px; font-size: 12px; color: #fff; opacity: 0.3; z-index: 200005; display: flex; align-items: center; gap: 6px; }
+        .versao-app:hover { opacity: 1; }
+        #fundo-modal-config, #fundo-modal-cantor { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; }
+        #modal-config, #modal-cantor { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 25px; border-radius: 12px; z-index: 501; box-shadow: 0 10px 40px rgba(0,0,0,0.9); width: 90%; max-width: 550px; color: #fff; max-height: 85vh; overflow-y: auto; }
+        #modal-config { border: 2px solid #ffc107; } #modal-cantor { border: 2px solid #00d2ff; text-align: center; }
+        #fundo-modal-central-fotos { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 600; }
+        #modal-central-fotos { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 25px; border-radius: 12px; z-index: 601; width: 90%; max-width: 650px; max-height: 85vh; overflow-y: auto; border: 2px solid #28a745; color: #fff; }
+        #fundo-modal-visualizar { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 250000; }
+        #modal-visualizar { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 20px; border-radius: 12px; z-index: 250001; width: 90%; max-width: 500px; border: 2px solid #ffeb3b; text-align: center; color: #fff; }
+        .abas-config { display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; flex-wrap: wrap; }
+        .btn-aba { background: #222; border: 1px solid #444; color: #aaa; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; }
+        .btn-aba.ativo { background: #ffc107; color: #000; border-color: #ffc107; }
+        .conteudo-aba { display: none; } .conteudo-aba.ativo { display: block; }
+        .tabela-canais, .tabela-usuarios { width: 100%; margin-bottom: 15px; border-collapse: collapse; text-align: left; font-size: 13px; }
+        .tabela-canais th, .tabela-canais td, .tabela-usuarios th, .tabela-usuarios td { padding: 6px; border-bottom: 1px solid #333; }
+        .form-novo-canal, .form-novo-usuario { background: #222; padding: 12px; border-radius: 8px; margin-top: 10px; }
+        .form-novo-canal input, .form-novo-usuario input, .form-novo-usuario select { width: 100%; padding: 8px; margin-bottom: 8px; border-radius: 5px; border: 1px solid #555; background: #111; color: #fff; box-sizing: border-box; font-size: 13px; }
+        #input-nome-cantor { width: 100%; padding: 12px; border-radius: 5px; border: 1px solid #555; background: #222; color: #fff; font-size: 16px; margin-bottom: 15px; box-sizing: border-box; }
+        #lista-cantores-salvos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; max-height: 150px; overflow-y: auto; justify-content: center; }
+        .chip-cantor { background: #333; border: 1px solid #555; padding: 6px 12px; border-radius: 20px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+        .botoes-modal-cantor { display: flex; flex-direction: column; gap: 10px; }
+        .btn-confirmar { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; }
+        .btn-cancelar { width: 100%; padding: 12px; background: #e52d27; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; }
+        .btn-limpar-cantores { margin-top: 15px; background: transparent; border: none; color: #aaa; text-decoration: underline; cursor: pointer; font-size: 12px; width: 100%; text-align: center; }
+        #tela-login { position: fixed; inset: 0; background: #1a1a1a; z-index: 200000; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        .login-box { background: #222; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.9); text-align: center; width: 100%; max-width: 350px; }
+        .login-box img { width: 140px; margin-bottom: 20px; border-radius: 50%; }
+        .login-box h2 { color: #e52d27; font-size: 26px; margin: 0 0 25px; }
+        .login-input { width: 100%; padding: 15px; margin-bottom: 15px; background: #333; border: 1px solid #444; border-radius: 6px; color: white; font-size: 16px; box-sizing: border-box; }
+        .login-btn { width: 100%; padding: 15px; background: #e52d27; color: white; font-size: 18px; font-weight: bold; border: 2px solid #fff; border-radius: 6px; cursor: pointer; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="topo-header">
-            <h1 style="margin:0;padding:0;">🎛️ Painel de Controle - Karaokê <span id="info-operador" style="font-size:14px;color:#00d2ff;font-weight:normal;margin-left:15px;background:#222;padding:4px 10px;border-radius:6px;border:1px solid #444;">👤 Operador: LEONARD</span></h1>
-            <div class="topo-botoes-acao">
-                <button id="btn-toggle-bloqueio" class="btn-topo-acao" onclick="toggleBloqueioSistema()">🔓 Sistema Liberado</button>
-                <button id="btn-reset-tudo" class="btn-topo-acao" onclick="resetarTudo()">⚠️ Resetar Tudo</button>
+    <div id="tela-login">
+        <div class="login-box">
+            <img src="logop.png" alt="Logo Parada 10.95">
+            <h2>🔒 Painel do DJ</h2>
+            <input type="text" id="login-usuario" class="login-input" placeholder="Usuário">
+            <input type="password" id="login-senha" class="login-input" placeholder="Senha" onkeypress="if(event.key === 'Enter') fazerLogin()">
+            <button class="login-btn" onclick="fazerLogin()">Entrar</button>
+        </div>
+    </div>
+
+    <div id="fundo-modal-config" onclick="fecharModalConfig()"></div>
+    <div id="modal-config">
+        <h2>⚙️ Configurações do Sistema</h2>
+        <div class="abas-config">
+            <button class="btn-aba ativo" onclick="mudarAba('canais', this)">⭐ Canais Favoritos</button>
+            <button class="btn-aba" onclick="mudarAba('usuarios', this)">👥 Usuários</button>
+            <button class="btn-aba" onclick="mudarAba('transicao', this)">⏳ Transição / Pausa</button>
+            <button class="btn-aba" onclick="mudarAba('cantores', this)">🎤 Cantores recentes</button>
+            <button class="btn-aba" onclick="mudarAba('videos-bloqueados', this)">🚫 Vídeos com erro</button>
+        </div>
+        <div id="aba-canais" class="conteudo-aba ativo">
+            <table class="tabela-canais"><thead><tr><th>Ordem</th><th>Nome do Canal</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="tabela-corpo-canais"></tbody></table>
+            <div class="form-novo-canal">
+                <input type="text" id="novo-canal-nome" placeholder="Nome do canal">
+                <button onclick="adicionarNovoCanal()" style="width:100%;padding:8px;background:#28a745;color:#fff;border:none;border-radius:5px;font-weight:bold;">Adicionar Canal</button>
             </div>
         </div>
+        <div id="aba-usuarios" class="conteudo-aba">
+            <table class="tabela-usuarios"><thead><tr><th>Usuário</th><th>Tipo</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="tabela-corpo-usuarios"></tbody></table>
+            <div class="form-novo-usuario">
+                <input type="text" id="novo-user-nome" placeholder="Nome de usuário">
+                <input type="password" id="novo-user-senha" placeholder="Senha">
+                <select id="novo-user-tipo"><option value="comum">Operador Comum</option><option value="admin">Administrador</option></select>
+                <button onclick="adicionarNovoUsuario()" style="width:100%;padding:8px;background:#28a745;color:#fff;border:none;border-radius:5px;font-weight:bold;">Adicionar Usuário</button>
+            </div>
+        </div>
+        <div id="aba-transicao" class="conteudo-aba">
+            <div class="form-novo-canal">
+                <strong>Tempo de Pausa entre Músicas (Segundos):</strong>
+                <input type="number" id="input-tempo-pausa" min="0" max="60" value="5">
+                <button onclick="salvarTempoPausa()" style="width:100%;padding:8px;background:#007bff;color:#fff;border:none;border-radius:5px;font-weight:bold;">Salvar Tempo</button>
+            </div>
+            <div class="form-novo-canal">
+                <label style="display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:bold;">
+                    <input type="checkbox" id="chk-bloqueio-horario" onchange="salvarAtivacaoHorario(this.checked)"> Ativar bloqueio automático por horário/previsão
+                </label>
+                <input type="time" id="input-horario-limite" value="22:00">
+                <button onclick="salvarHorarioLimite()" style="width:100%;padding:8px;background:#b31217;color:#fff;border:none;border-radius:5px;font-weight:bold;">Salvar horário limite</button>
+                <p id="status-horario-limite"></p>
+            </div>
+            <div class="form-novo-canal">
+                <label style="display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:bold;">
+                    <input type="checkbox" id="chk-sistema-nota" onchange="salvarSistemaNota(this.checked)"> Ativar tela de notas e ranking
+                </label>
+            </div>
+        </div>
+        <div id="aba-cantores" class="conteudo-aba">
+            <button onclick="limparCantoresPeloPainel()" style="padding:7px 10px;background:#b31217;color:#fff;border:none;border-radius:5px;font-weight:bold;">🗑️ Limpar lista</button>
+            <table class="tabela-usuarios"><thead><tr><th>Nome</th><th style="text-align:right;">Ação</th></tr></thead><tbody id="tabela-corpo-cantores"></tbody></table>
+            <p id="mensagem-cantores-vazios" style="display:none;color:#777;text-align:center;">A lista está vazia.</p>
+        </div>
+        <div id="aba-videos-bloqueados" class="conteudo-aba">
+            <button onclick="limparVideosComFalha()" style="padding:7px 10px;background:#b31217;color:#fff;border:none;border-radius:5px;font-weight:bold;">🗑️ Limpar lista</button>
+            <table class="tabela-usuarios"><thead><tr><th>Vídeo / ID</th><th>Marcado em</th><th style="text-align:right;">Ação</th></tr></thead><tbody id="tabela-videos-bloqueados"></tbody></table>
+            <p id="mensagem-videos-bloqueados-vazios" style="display:none;color:#777;text-align:center;">Nenhum vídeo marcado com falha.</p>
+        </div>
+        <button onclick="fecharModalConfig()" style="width:100%;margin-top:15px;padding:10px;background:#333;color:#fff;border:none;border-radius:5px;font-weight:bold;">Fechar</button>
+    </div>
 
+    <div id="fundo-modal" onclick="fecharDetalhesVotos()"></div>
+    <div id="modal-votos"><h2>📊 Votos Desta Música</h2><div id="detalhes-votos"></div><button onclick="fecharDetalhesVotos()">Fechar</button></div>
+
+    <div id="fundo-modal-cantor" onclick="fecharModalCantor()"></div>
+    <div id="modal-cantor">
+        <h2>🎤 Quem vai cantar?</h2>
+        <input type="text" id="input-nome-cantor" placeholder="Digite o nome...">
+        <div id="lista-cantores-salvos"></div>
+        <div class="botoes-modal-cantor">
+            <button onclick="confirmarCantor(false)" class="btn-confirmar">✅ Adicionar ao Final da Fila</button>
+            <button onclick="confirmarCantor(true)" class="btn-confirmar" style="background:#007bff;">🔝 Colocar no Topo (Fura-Fila)</button>
+            <button onclick="fecharModalCantor()" class="btn-cancelar">❌ Cancelar</button>
+        </div>
+        <button onclick="limparCantores()" class="btn-limpar-cantores">🗑️ Limpar Lista Salva</button>
+    </div>
+
+    <div class="container">
+        <div class="topo-header">
+            <h1 style="margin:0;padding:0;">🎛️ Painel de Controle - Karaokê <span id="info-operador" style="font-size:14px;color:#00d2ff;font-weight:normal;margin-left:15px;background:#222;padding:4px 10px;border-radius:6px;border:1px solid #444;">👤 Operador: --</span></h1>
+            <div class="topo-botoes-acao">
+                <button id="btn-toggle-bloqueio" class="btn-topo-acao" onclick="toggleBloqueioSistema()">🔓 Sistema Liberado</button>
+                <button id="btn-central-fotos" class="btn-topo-acao" onclick="abrirCentralFotos()">📸 Gerenciar Fotos</button>
+                <button id="btn-reset-tudo" class="btn-topo-acao" onclick="resetarTudo()">⚠️ Resetar Tudo</button>
+                <button id="btn-config" class="btn-topo-acao" onclick="abrirModalConfig()">⚙️ Configurações</button>
+                <button id="btn-sair" class="btn-topo-acao" onclick="fazerLogout()">🚪 Sair</button>
+                <button id="btn-manual" class="btn-topo-acao" onclick="abrirManual()">📖 Manual</button>
+            </div>
+        </div>
         <div class="area-botoes-topo">
-            <button id="botaoTV" class="btn-topo btn-tv" onclick="abrirTV()">🚀 1. INICIAR SISTEMA E TV</button>
+            <button id="botaoTV" class="btn-topo btn-tv" onclick="iniciarSistema()">🚀 1. INICIAR SISTEMA E TV</button>
             <button id="botaoMic" class="btn-topo btn-mic" onclick="toggleMicrofone()">🎙️</button>
         </div>
-
         <div class="canais-preferidos" id="container-chips-canais"></div>
-
+        <div class="barra-reacoes-dj">
+            <span class="barra-reacoes-titulo">🎉 Efeitos na TV:</span>
+            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('aplausos', this)">👏 Aplausos</button>
+            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('fogo', this)">🔥 Foguinho</button>
+            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('coracao', this)">❤️ Coração</button>
+            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('festa', this)">🎉 Festa</button>
+            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('risada', this)">😂 Risada</button>
+        </div>
         <div class="area-busca">
             <input type="text" id="campoBusca" placeholder="Cole o link do YouTube ou busque o nome...">
             <button class="btn-buscar" onclick="buscarNoYouTube()">Buscar Música (DJ)</button>
         </div>
-
         <div class="paineis">
             <div class="painel"><h3 style="margin-top:0;color:#e52d27;">Busca do DJ:</h3><div id="resultados"></div></div>
-
             <div class="painel" style="border:1px solid #00d2ff;">
                 <h3 style="margin-top:0;color:#00d2ff;display:flex;justify-content:space-between;align-items:center;">
                     📩 Pedidos
@@ -84,11 +262,11 @@
                 </h3>
                 <div id="pedidos-lista"></div>
             </div>
-
             <div class="painel">
                 <h3 style="margin-top:0;color:#fff;display:flex;justify-content:space-between;align-items:center;">
                     Fila:
                     <div>
+                        <button class="btn-limpar-painel" style="background:#ffc107;color:#000;margin-right:5px;" onclick="abrirPopUpFila()">🪟 Pop-up Fila</button>
                         <button class="btn-limpar-painel" style="background:#007bff;color:#fff;margin-right:5px;" onclick="restaurarBackup()">🔙 Restaurar</button>
                         <button class="btn-limpar-painel" onclick="limparFila()">🗑️ Limpar</button>
                     </div>
@@ -96,16 +274,14 @@
                 <div id="resumo-fila" class="fila-resumo"></div>
                 <div id="fila"></div>
             </div>
-
             <div class="painel">
-                <h3 style="margin-top:0;color:#ffeb3b;display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="margin-top:0;color:#ffeb3b;display:flex;justify-content:space-between;align-items:center;margin-bottom:35px;">
                     <span>🏆 Ranking e Execução:</span>
                     <button class="btn-limpar-painel" onclick="limparRanking()">🗑️ Limpar Ranking</button>
                 </h3>
-                <div id="contador-votos">📊 0 votos ao vivo</div>
+                <div id="contador-votos" onclick="abrirDetalhesVotos()">📊 0 votos ao vivo</div>
                 <div id="ranking"></div>
             </div>
-
             <div class="painel">
                 <h3 style="margin-top:0;color:#28a745;display:flex;justify-content:space-between;align-items:center;">
                     Histórico:
@@ -114,9 +290,31 @@
                 <div id="historico"></div>
             </div>
         </div>
+        <section id="painel-estatisticas" style="margin-top:20px;background:#1e1e1e;padding:16px;border-radius:8px;border:1px solid #333;">
+            <h2 style="margin:0 0 6px;color:#00d2ff;">📈 Estatísticas avançadas</h2>
+            <div class="estat-filtros">
+                <label>Data inicial<input type="date" id="estat-data-inicio"></label>
+                <label>Data final<input type="date" id="estat-data-fim"></label>
+                <button class="btn-estat-aplicar" onclick="renderizarEstatisticasAvancadas()">Aplicar período</button>
+            </div>
+            <div id="estat-conteudo"></div>
+        </section>
     </div>
 
-    <div class="versao-app">Versão 23</div>
+    <div class="versao-app">
+        <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
+        <span onclick="definirNotaManual()" style="cursor:pointer;">⚙️</span>
+        <span>Versão 23</span>
+    </div>
+
+    <div id="fundo-modal-manual" onclick="fecharManual()"></div>
+    <div id="modal-manual-conteudo"><h2>📖 Manual — Karaokê Parada 10.95</h2><button onclick="fecharManual()">Fechar Manual</button></div>
+    <div id="fundo-modal-central-fotos" onclick="fecharCentralFotos()"></div>
+    <div id="modal-central-fotos"><div id="lista-admin-fotos"></div><button onclick="fecharCentralFotos()">Fechar Central</button></div>
+    <div id="fundo-modal-visualizar" onclick="fecharModalVisualizar()"></div>
+    <div id="modal-visualizar"><img id="modal-vis-img" alt="Foto"><button onclick="fecharModalVisualizar()">Fechar</button></div>
+    <audio id="audio-tambores" src="tambores.mp3" preload="auto"></audio>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
@@ -129,6 +327,7 @@
         };
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
+        const API_KEY = 'AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4';
 
         function lerJsonLocal(chave, padrao) {
             try { const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; }
@@ -148,36 +347,80 @@
             }));
         }
         function novaMusicaNaFila(m) { return { ...m, filaId: m.filaId || criarIdFila() }; }
+        function chaveMusicaFila(item) {
+            return [item.videoId || '', item.titulo || '', item.cantor || '']
+                .map(p => String(p).trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR'))
+                .join('\u001f');
+        }
+        function mesclarFilasPreservandoItens(...fontes) {
+            const listas = fontes.map(f => normalizarFila(f));
+            const maxOcorrencias = new Map();
+            listas.forEach(lista => {
+                const c = new Map();
+                lista.forEach(i => c.set(chaveMusicaFila(i), (c.get(chaveMusicaFila(i)) || 0) + 1));
+                c.forEach((tot, k) => maxOcorrencias.set(k, Math.max(maxOcorrencias.get(k) || 0, tot)));
+            });
+            const res = [], ids = new Set(), cont = new Map();
+            listas.forEach(lista => lista.forEach(item => {
+                const k = chaveMusicaFila(item);
+                const alvo = maxOcorrencias.get(k) || 0;
+                const ja = cont.get(k) || 0;
+                if (ids.has(item.filaId) || ja >= alvo) return;
+                ids.add(item.filaId); cont.set(k, ja + 1); res.push(item);
+            }));
+            return res;
+        }
+        function persistirFilaLocal() {
+            const estado = JSON.stringify(filaDeReproducao);
+            try { localStorage.setItem('filaDeReproducao', estado); localStorage.setItem('backupFilaLocal', estado); return true; } catch (e) { return false; }
+        }
         function escaparTextoFila(v) {
             return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
         }
 
-        // Estado inicial declarado ANTES dos listeners
+        // Estado principal declarado ANTES de qualquer listener do Firebase
+        let usuariosAutorizados = [
+            { usuario: "leonard", senha: "123", tipo: "admin" },
+            { usuario: "operador", senha: "123", tipo: "comum" }
+        ];
+        let canaisFavoritos = lerJsonLocal('canaisFavoritos', ["Muramatsu Karaoke", "Tequila Karaoke", "Versão Karaokê"]);
+        let tempoPausaSegundos = parseInt(localStorage.getItem('tempoPausaSegundos')) || 5;
+        let cantoresSalvos = lerJsonLocal('cantoresSalvos', []);
+        let historicoPopUpPermanente = lerJsonLocal('historicoPopUpPermanente', []);
         let filaDeReproducao = normalizarFila(lerJsonLocal('filaDeReproducao', []));
         let historicoDeReproducao = lerJsonLocal('historicoDeReproducao', []);
         let ranking = lerJsonLocal('ranking', []);
         let pedidosPendentes = [];
         let autoAprovar = false;
         let musicaAtual = null;
+        let musicaPendente = null;
         let telaTV = null;
         let monitorTV = null;
+        let player = null;
+        let notaForcadaPeloDJ = null;
+        let contagemVotos = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 };
+        let totalVotosPublico = 0;
+        let horarioLimiteVotacao = localStorage.getItem('horarioLimiteVotacao') || '22:00';
+        let bloqueioHorarioAtivo = localStorage.getItem('bloqueioHorarioAtivo') !== 'false';
+        let sistemaNotaAtivo = localStorage.getItem('sistemaNotaAtivo') !== 'false';
 
-        function persistirFila() {
-            const s = JSON.stringify(filaDeReproducao);
-            try { localStorage.setItem('filaDeReproducao', s); localStorage.setItem('backupFilaLocal', s); } catch (e) {}
-            database.ref('backupFila').set(filaDeReproducao).catch(() => {});
+        function formatarDuracao(seg) {
+            const s = Number(seg);
+            if (!Number.isFinite(s) || s <= 0) return 'Duração não obtida';
+            const t = Math.floor(s), m = Math.floor(t / 60), r = t % 60;
+            return `${m}:${String(r).padStart(2,'0')}`;
         }
         function atualizarResumoFila() {
             const el = document.getElementById('resumo-fila');
             if (!el) return;
             const total = filaDeReproducao.length;
-            const soma = filaDeReproducao.reduce((acc, m) => acc + (Number(m.duracaoSegundos) > 0 ? Number(m.duracaoSegundos) : 0), 0);
-            const min = Math.floor(soma / 60), seg = Math.floor(soma % 60);
-            el.innerHTML = `<strong>${total}</strong> ${total === 1 ? 'música' : 'músicas'} na fila · <strong>${min}:${String(seg).padStart(2,'0')}</strong>`;
+            const soma = filaDeReproducao.reduce((a, m) => a + (Number(m.duracaoSegundos) > 0 ? Number(m.duracaoSegundos) : 0), 0);
+            el.innerHTML = `<strong>${total}</strong> ${total === 1 ? 'música' : 'músicas'} na fila · <strong>${formatarDuracao(soma)}</strong>`;
         }
-        function atualizarTelaFila() {
+        function atualizarTelaFila(ignorarBackup = false) {
             filaDeReproducao = normalizarFila(filaDeReproducao);
-            persistirFila();
+            persistirFilaLocal();
+            if (!ignorarBackup) database.ref('backupFila').set(filaDeReproducao).catch(() => {});
             const div = document.getElementById('fila');
             if (!div) return;
             div.innerHTML = filaDeReproducao.map((item, i) => `
@@ -197,8 +440,7 @@
         function atualizarTelaHistorico() {
             localStorage.setItem('historicoDeReproducao', JSON.stringify(historicoDeReproducao));
             const div = document.getElementById('historico');
-            if (!div) return;
-            div.innerHTML = historicoDeReproducao.slice().reverse().map(i => `<div class="item-historico">✔️ ${escaparTextoFila(i.titulo)} <span class="nome-cantor">🎤 Voz: ${escaparTextoFila(i.cantor)}</span></div>`).join('');
+            if (div) div.innerHTML = historicoDeReproducao.slice().reverse().map(i => `<div class="item-historico">✔️ ${escaparTextoFila(i.titulo)} <span class="nome-cantor">🎤 Voz: ${escaparTextoFila(i.cantor)}</span></div>`).join('');
         }
         function atualizarTelaRanking() {
             localStorage.setItem('ranking', JSON.stringify(ranking));
@@ -206,10 +448,24 @@
             if (!div) return;
             div.innerHTML = [...ranking].sort((a,b) => b.nota - a.nota).map((item, i) => `<div class="item-ranking">${i+1}º — ${escaparTextoFila(item.titulo)} (${item.nota})</div>`).join('');
         }
+        function registrarNoPopUpPermanente(m) {
+            if (!historicoPopUpPermanente.some(x => x.videoId === m.videoId && x.cantor === m.cantor && x.titulo === m.titulo)) {
+                historicoPopUpPermanente.push({ videoId: m.videoId, titulo: m.titulo, cantor: m.cantor, timestamp: Date.now() });
+                localStorage.setItem('historicoPopUpPermanente', JSON.stringify(historicoPopUpPermanente));
+            }
+        }
+        function salvarCantorAutomaticamente(nome) {
+            if (!nome || nome === 'Convidados') return;
+            database.ref('configSistema/cantoresSalvos').transaction(d => {
+                const lista = (d && Array.isArray(d.lista)) ? d.lista : [];
+                if (!lista.includes(nome)) lista.push(nome);
+                return { lista, atualizadoEm: Date.now() };
+            }).catch(() => {});
+        }
 
         function moverPedidosParaFila() {
             if (!pedidosPendentes.length) return;
-            let alterou = false;
+            let mudou = false;
             pedidosPendentes.slice().forEach(p => {
                 if (!p || (!p.titulo && !p.videoId)) return;
                 filaDeReproducao.push(novaMusicaNaFila({
@@ -218,19 +474,19 @@
                     cantor: p.cantor || 'Convidados',
                     duracaoSegundos: p.duracaoSegundos || null
                 }));
+                registrarNoPopUpPermanente(p);
+                salvarCantorAutomaticamente(p.cantor);
                 database.ref('pedidos').child(p.key).remove().catch(() => {});
-                alterou = true;
+                mudou = true;
             });
-            if (alterou) atualizarTelaFila();
+            if (mudou) atualizarTelaFila();
         }
-
         function toggleAutoAprovar() {
             const chk = document.getElementById('chkAutoAprovar');
             autoAprovar = !!(chk && chk.checked);
             database.ref('configSistema/autoAprovar').set(autoAprovar).catch(() => {});
             if (autoAprovar) moverPedidosParaFila();
         }
-
         database.ref('configSistema/autoAprovar').on('value', snap => {
             if (!snap.exists()) return;
             autoAprovar = !!snap.val();
@@ -238,23 +494,16 @@
             if (chk) chk.checked = autoAprovar;
             if (autoAprovar) moverPedidosParaFila();
         });
-
         database.ref('pedidos').on('value', snapshot => {
             const lista = [];
             snapshot.forEach(ch => {
                 const val = ch.val();
-                if (val && typeof val === 'object') {
-                    lista.push({ key: ch.key, ...val });
-                }
+                if (val && typeof val === 'object') lista.push({ key: ch.key, ...val });
             });
             pedidosPendentes = lista;
-            if (autoAprovar && pedidosPendentes.length > 0) {
-                moverPedidosParaFila();
-            } else {
-                renderizarPedidos();
-            }
+            if (autoAprovar && pedidosPendentes.length > 0) moverPedidosParaFila();
+            else renderizarPedidos();
         });
-
         function renderizarPedidos() {
             const div = document.getElementById('pedidos-lista');
             if (!div) return;
@@ -275,12 +524,9 @@
         function aprovarPedido(idx) {
             const p = pedidosPendentes[idx];
             if (!p) return;
-            filaDeReproducao.push(novaMusicaNaFila({
-                videoId: p.videoId || '',
-                titulo: p.titulo || 'Música sem título',
-                cantor: p.cantor || 'Convidados',
-                duracaoSegundos: p.duracaoSegundos || null
-            }));
+            filaDeReproducao.push(novaMusicaNaFila({ videoId: p.videoId || '', titulo: p.titulo || 'Música sem título', cantor: p.cantor || 'Convidados', duracaoSegundos: p.duracaoSegundos || null }));
+            registrarNoPopUpPermanente(p);
+            salvarCantorAutomaticamente(p.cantor);
             atualizarTelaFila();
             database.ref('pedidos').child(p.key).remove().catch(() => {});
         }
@@ -290,7 +536,7 @@
 
         function abrirTV() {
             telaTV = window.open("", "TelaTV", "width=800,height=600");
-            if (!telaTV) return alert("⚠️ Permita pop-ups para abrir a TV.");
+            if (!telaTV) return alert("⚠️ TV fechada/bloqueada.");
             telaTV.document.write("<!DOCTYPE html><html><body style='background:#000;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;'><h1>🍻 PARADA 10.95 TV</h1></body></html>");
             telaTV.document.close();
             database.ref('configSistema/tvAtiva').set({ ativa: true, ts: Date.now() }).catch(() => {});
@@ -301,6 +547,7 @@
                 if (!aberta) clearInterval(monitorTV);
             }, 2500);
         }
+        function iniciarSistema() { abrirTV(); }
         function tocarMusicaEspecifica(i) {
             if (!telaTV || telaTV.closed) return alert("⚠️ TV fechada!");
             const m = filaDeReproducao.splice(i, 1)[0];
@@ -318,11 +565,62 @@
         function restaurarBackup() {
             database.ref('backupFila').once('value').then(snap => {
                 const nuvem = Array.isArray(snap.val()) ? snap.val() : [];
-                if (nuvem.length) { filaDeReproducao = normalizarFila(nuvem); atualizarTelaFila(); }
+                filaDeReproducao = mesclarFilasPreservandoItens(filaDeReproducao, nuvem);
+                atualizarTelaFila();
             }).catch(() => {});
         }
         function toggleBloqueioSistema() {
             database.ref('configSistema/bloqueado').once('value').then(s => database.ref('configSistema/bloqueado').set(!s.val())).catch(() => {});
+        }
+        function fazerLogin() {
+            const u = (document.getElementById('login-usuario').value || '').trim().toLowerCase();
+            const s = (document.getElementById('login-senha').value || '').trim();
+            if ((u === 'leonard' || u === 'operador') && s === '123') {
+                localStorage.setItem('usuarioLogado', u);
+                localStorage.setItem('tipoUsuario', u === 'leonard' ? 'admin' : 'comum');
+                document.getElementById('tela-login').style.display = 'none';
+                document.getElementById('info-operador').innerText = `👤 Operador: ${u.toUpperCase()}`;
+                if (u === 'leonard') document.getElementById('btn-config').style.display = 'inline-flex';
+            } else alert("Usuário ou senha incorretos!");
+        }
+        function fazerLogout() { localStorage.removeItem('usuarioLogado'); location.reload(); }
+        function abrirModalConfig() { document.getElementById('fundo-modal-config').style.display = 'block'; document.getElementById('modal-config').style.display = 'block'; }
+        function fecharModalConfig() { document.getElementById('fundo-modal-config').style.display = 'none'; document.getElementById('modal-config').style.display = 'none'; }
+        function abrirManual() { document.getElementById('fundo-modal-manual').style.display = 'block'; document.getElementById('modal-manual-conteudo').style.display = 'block'; }
+        function fecharManual() { document.getElementById('fundo-modal-manual').style.display = 'none'; document.getElementById('modal-manual-conteudo').style.display = 'none'; }
+        function abrirCentralFotos() { document.getElementById('fundo-modal-central-fotos').style.display = 'block'; document.getElementById('modal-central-fotos').style.display = 'block'; }
+        function fecharCentralFotos() { document.getElementById('fundo-modal-central-fotos').style.display = 'none'; document.getElementById('modal-central-fotos').style.display = 'none'; }
+        function fecharModalVisualizar() { document.getElementById('fundo-modal-visualizar').style.display = 'none'; document.getElementById('modal-visualizar').style.display = 'none'; }
+        function abrirDetalhesVotos() { document.getElementById('fundo-modal').style.display = 'block'; document.getElementById('modal-votos').style.display = 'block'; }
+        function fecharDetalhesVotos() { document.getElementById('fundo-modal').style.display = 'none'; document.getElementById('modal-votos').style.display = 'none'; }
+        function fecharModalCantor() { document.getElementById('fundo-modal-cantor').style.display = 'none'; document.getElementById('modal-cantor').style.display = 'none'; }
+        function confirmarCantor(noTopo) {
+            if (!musicaPendente) return fecharModalCantor();
+            const cantor = (document.getElementById('input-nome-cantor').value || '').trim() || 'Convidados';
+            const item = novaMusicaNaFila({ ...musicaPendente, cantor });
+            if (noTopo) filaDeReproducao.unshift(item); else filaDeReproducao.push(item);
+            registrarNoPopUpPermanente(item);
+            salvarCantorAutomaticamente(cantor);
+            atualizarTelaFila();
+            fecharModalCantor();
+        }
+        function dispararReacaoTV(tipo, el) {
+            const map = { aplausos: '👏', fogo: '🔥', coracao: '❤️', festa: '🎉', risada: '😂' };
+            database.ref('reacoesTV').push({ tipo, emoji: map[tipo] || '🎉', ts: Date.now() }).catch(() => {});
+        }
+        async function buscarNoYouTube() {
+            const q = (document.getElementById('campoBusca').value || '').trim();
+            if (!q) return;
+            const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=10&q=${encodeURIComponent('"' + q + '" karaoke')}&type=video&key=${API_KEY}`);
+            const data = await res.json();
+            const div = document.getElementById('resultados');
+            div.innerHTML = (data.items || []).map(v => `<div class="item-resultado" onclick="abrirModalCantor('${v.id.videoId}','${escaparTextoFila(v.snippet.title)}','${escaparTextoFila(v.snippet.channelTitle)}')"><img src="${v.snippet.thumbnails.default.url}" alt=""><div class="info-resultado"><span class="titulo-video">${escaparTextoFila(v.snippet.title)}</span><span class="nome-canal">${escaparTextoFila(v.snippet.channelTitle)}</span></div></div>`).join('');
+        }
+        function abrirModalCantor(videoId, titulo, canal) {
+            musicaPendente = { videoId, titulo, canal };
+            document.getElementById('input-nome-cantor').value = '';
+            document.getElementById('fundo-modal-cantor').style.display = 'block';
+            document.getElementById('modal-cantor').style.display = 'block';
         }
 
         let inicializacaoComandosDJ = false;
@@ -353,10 +651,17 @@
 
         database.ref('backupFila').once('value').then(snap => {
             const nuvem = Array.isArray(snap.val()) ? snap.val() : [];
-            if (nuvem.length && !filaDeReproducao.length) { filaDeReproducao = normalizarFila(nuvem); atualizarTelaFila(); }
+            if (nuvem.length) { filaDeReproducao = mesclarFilasPreservandoItens(filaDeReproducao, nuvem); atualizarTelaFila(); }
         }).catch(() => {});
 
-        atualizarTelaFila(); atualizarTelaHistorico(); atualizarTelaRanking();
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('usuarioLogado') === 'leonard') {
+                document.getElementById('tela-login').style.display = 'none';
+                document.getElementById('btn-config').style.display = 'inline-flex';
+                document.getElementById('info-operador').innerText = '👤 Operador: LEONARD';
+            }
+            atualizarTelaFila(true); atualizarTelaHistorico(); atualizarTelaRanking();
+        });
     </script>
 </body>
 </html>
