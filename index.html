@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.58</title>
+    <title>Painel do DJ - Karaokê | v2.59</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -335,7 +335,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.58</span>
+        <span>v2.59</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -1422,6 +1422,7 @@
         }
         function pausarMusicaAtual() { if (player && typeof player.getPlayerState === 'function') { player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); } }
         function retrocederMusicaAtual() { if (player && typeof player.seekTo === 'function') player.seekTo(Math.max(0, player.getCurrentTime() - 10), true); }
+        function reiniciarMusicaAtual() { if (player && typeof player.seekTo === 'function') { player.seekTo(0, true); if (typeof player.playVideo === 'function') player.playVideo(); } }
         function finalizarMusicaAgora() { if (sistemaNotaAtivo && musicaAtual && !encerramentoJaProcessadoNestaMusica) encerrarMusicaAtual('manual'); }
 
         // ============================================================
@@ -1506,7 +1507,7 @@
             const div = document.getElementById('ranking'); if (!div) return;
             let html = '';
             if (musicaAtual) {
-                html += `<div class="item-tocando-agora"><span class="ranking-agora-label">▶️ Tocando agora</span><div class="ranking-titulo">🎵 ${escaparTextoFila(musicaAtual.titulo)}</div><span class="ranking-cantor">🎤 Voz: ${escaparTextoFila(musicaAtual.cantor)}</span><div class="ranking-controles"><button class="btn-acao" onclick="retrocederMusicaAtual()">⏪</button><button class="btn-acao" onclick="pausarMusicaAtual()">⏯️</button>${sistemaNotaAtivo && !notaJaGeradaNestaMusica ? `<button class="btn-acao" onclick="finalizarMusicaAgora()" style="flex:0 0 auto;width:auto;padding:0 9px;background:#ffc107;color:#111;font-size:12px;font-weight:bold;">⏭️ Finalizar</button>` : ''}</div></div>`;
+                html += `<div class="item-tocando-agora"><span class="ranking-agora-label">▶️ Tocando agora</span><div class="ranking-titulo">🎵 ${escaparTextoFila(musicaAtual.titulo)}</div><span class="ranking-cantor">🎤 Voz: ${escaparTextoFila(musicaAtual.cantor)}</span><div class="ranking-controles"><button class="btn-acao" onclick="reiniciarMusicaAtual()" title="Voltar ao início">⏮️</button><button class="btn-acao" onclick="retrocederMusicaAtual()" title="Voltar 10 segundos">⏪</button><button class="btn-acao" onclick="pausarMusicaAtual()" title="Pausar ou continuar">⏯️</button>${sistemaNotaAtivo && !notaJaGeradaNestaMusica ? `<button class="btn-acao" onclick="finalizarMusicaAgora()" style="flex:0 0 auto;width:auto;padding:0 9px;background:#ffc107;color:#111;font-size:12px;font-weight:bold;">⏭️ Finalizar</button>` : ''}</div></div>`;
             }
             html += [...ranking].sort((a,b)=>(Number(b.nota)||0)-(Number(a.nota)||0)).map((item,i)=>`<div class="item-ranking" onclick="const e=document.getElementById('votos-rank-${i}');if(e)e.style.display=e.style.display==='none'?'block':'none';"><div class="ranking-cartao-cabecalho"><div class="ranking-cartao-dados"><span class="ranking-titulo">${i===0?'👑':'⭐'} ${i+1}º — ${escaparTextoFila(item.titulo)}</span><span class="ranking-cantor">🎤 Voz: ${escaparTextoFila(item.nome||item.cantor||'Convidados')}</span></div><div class="pontuacao"><small>Nota</small>${Number(item.nota)||0}</div></div><div id="votos-rank-${i}" class="ranking-votos" style="display:none;">🤯 ${item.votos?.excelente||0} | 🤩 ${item.votos?.muitobom||0} | 🙂 ${item.votos?.bom||0} | 😕 ${item.votos?.regular||0} | 😖 ${item.votos?.ruim||0}</div></div>`).join('');
             div.innerHTML = html;
@@ -1580,6 +1581,7 @@
             else if (cmd.acao === 'proxima') { tocarProxima(false); }
             else if (cmd.acao === 'pausar') { pausarMusicaAtual(); }
             else if (cmd.acao === 'retroceder') { retrocederMusicaAtual(); }
+            else if (cmd.acao === 'reiniciar') { reiniciarMusicaAtual(); }
             else if (cmd.acao === 'finalizar') { finalizarMusicaAgora(); }
             else if (cmd.acao === 'limpar_fila') { filaDeReproducao=[]; atualizarTelaFila(); }
             else if (cmd.acao === 'forcar_nota') { notaForcadaPeloDJ=(cmd.nota===null||cmd.nota===undefined)?null:Number(cmd.nota); atualizarDisplayNotaForcada(); }
