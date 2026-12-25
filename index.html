@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.60</title>
+    <title>Painel do DJ - Karaokê | v2.61</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -63,7 +63,9 @@
         .fila-titulo { font-size: 15px; line-height: 1.35; font-weight: bold; overflow-wrap: anywhere; word-break: normal; }
         .titulo-musica { display: block; width: 100%; min-width: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; box-sizing: border-box; }
         .nome-cantor { color: #aaa; font-size: 12px; display: block; font-style: italic; margin-top: 5px; overflow-wrap: anywhere; }
-        .botoes-acao { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 7px; width: 100%; min-width: 0; margin-top: 10px; }
+        .botoes-acao { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; min-width: 0; margin-top: 10px; overflow: hidden; }
+        .item-fila .btn-acao { flex: 0 0 28px; width: 28px; height: 28px; font-size: 13px; }
+        .item-fila .btn-mover-posicao { flex: 0 1 auto; min-width: 0; width: auto; height: 28px; padding: 0 6px; font-size: 11px; white-space: nowrap; }
         .btn-acao { flex: 0 0 36px; width: 36px; height: 34px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; background: #444; color: #fff; border: 1px solid #555; border-radius: 5px; cursor: pointer; font-size: 16px; padding: 0; transition: 0.2s; }
         .btn-acao:hover { transform: translateY(-1px); background: #555; border-color: #00d2ff; }
         .btn-mover-posicao { flex: 0 0 auto; width: auto; padding: 0 9px; font-size: 12px; font-weight: bold; }
@@ -336,7 +338,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.60</span>
+        <span>v2.61</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
