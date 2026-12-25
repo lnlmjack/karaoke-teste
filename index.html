@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.49-AB-02</title>
+    <title>Painel do DJ - Karaokê | v2.49-AB-05</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -123,8 +123,6 @@
         #input-nome-cantor { width: 100%; padding: 12px; border-radius: 5px; border: 1px solid #555; background: #222; color: #fff; font-size: 16px; margin-bottom: 15px; box-sizing: border-box; }
         #lista-cantores-salvos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; max-height: 150px; overflow-y: auto; justify-content: center; }
         .chip-cantor { background: #333; border: 1px solid #555; padding: 6px 12px; border-radius: 20px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-        .chip-cantor span { cursor: pointer; flex: 1; }
-        .btn-acao-chip { background: transparent; border: none; cursor: pointer; font-size: 12px; color: #aaa; padding: 0; }
         .botoes-modal-cantor { display: flex; flex-direction: column; gap: 10px; }
         .btn-confirmar { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; }
         .btn-cancelar { width: 100%; padding: 12px; background: #e52d27; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; }
@@ -208,7 +206,7 @@
             </div>
         </div>
         <div class="area-botoes-topo">
-            <button id="botaoTV" class="btn-topo btn-tv" onclick="iniciarSistema()">🚀 1. INICIAR SISTEMA E TV</button>
+            <button id="botaoTV" class="btn-topo btn-tv" onclick="abrirTVUnica()">🚀 1. INICIAR SISTEMA E TV</button>
             <button id="botaoMic" class="btn-topo btn-mic" onclick="toggleMicrofone()" title="Ligar/desligar avaliador de áudio">🎙️</button>
         </div>
         <div class="canais-preferidos" id="container-chips-canais"></div>
@@ -252,10 +250,10 @@
         </section>
     </div>
 
-    <div class="versao-app"><span id="display-nota-forcada" style="display:none;">Nota: -- |</span><span onclick="definirNotaManual()" style="cursor:pointer;">⚙️</span><span id="badge-versao">v2.49-AB-02</span></div>
+    <div class="versao-app"><span id="display-nota-forcada" style="display:none;">Nota: -- |</span><span onclick="definirNotaManual()" style="cursor:pointer;">⚙️</span><span id="badge-versao">v2.49-AB-05</span></div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
-    <div id="modal-manual-conteudo"><h2>📖 Manual — Karaokê Parada 10.95 (v2.49-AB-02)</h2><p>Painel de teste sem tela de login, isolado no Firebase <code>karaoke-teste-e8178</code>, com alternância <strong>Tela A / Tela B</strong> e player do YouTube integrado em cada janela.</p><button onclick="fecharManual()" style="width:100%;margin-top:20px;padding:12px;background:#e52d27;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Fechar Manual</button></div>
+    <div id="modal-manual-conteudo"><h2>📖 Manual — Karaokê Parada 10.95 (v2.49-AB-05)</h2><p>Painel de teste sem tela de login, isolado no Firebase <code>karaoke-teste-e8178</code>, reutilizando a mesma janela na TV ao alternar entre Tela A e Tela B e exibindo a pontuação final ao concluir a música.</p><button onclick="fecharManual()" style="width:100%;margin-top:20px;padding:12px;background:#e52d27;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Fechar Manual</button></div>
 
     <div id="fundo-modal-central-fotos" onclick="fecharCentralFotos()"></div>
     <div id="modal-central-fotos">
@@ -271,8 +269,8 @@
     <div id="fundo-modal-visualizar" onclick="fecharModalVisualizar()"></div>
     <div id="modal-visualizar"><h3 id="modal-vis-titulo" style="color:#ffeb3b;margin-top:0;">Foto Lembrança</h3><img id="modal-vis-img" style="max-width:100%;max-height:60vh;border-radius:8px;border:2px solid #555;object-fit:contain;" alt="Foto"><div style="margin-top:15px;display:flex;gap:10px;justify-content:center;"><a id="modal-vis-link-baixar" href="#" download="Parada1095_Foto.png" style="padding:10px 20px;background:#28a745;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold;">Baixar Foto</a><button onclick="fecharModalVisualizar()" style="padding:10px 20px;background:#444;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">Fechar</button></div></div>
     <script>
-        const VERSAO_BUILD = 'v2.49-AB-02';
-        const API_KEY = 'AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4';
+        const VERSAO_BUILD = "v2.49-AB-05";
+        const API_KEY = "AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4";
         const firebaseConfig = {
             apiKey: "AIzaSyDmdXi-9Do58usnE6SbHJx-oOAp-qhxQU8",
             authDomain: "karaoke-teste-e8178.firebaseapp.com",
@@ -285,204 +283,153 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
-        function lerJsonLocal(chave, padrao) {
-            try { const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; }
-        }
-        function criarIdFila() {
-            return (window.crypto && typeof window.crypto.randomUUID === 'function') ? window.crypto.randomUUID() : `fila_${Date.now()}_${Math.random().toString(36).slice(2,10)}`;
-        }
-        function normalizarFila(lista) {
-            return (Array.isArray(lista) ? lista : []).filter(i => i && typeof i === 'object').map(i => ({
-                ...i, filaId: i.filaId || criarIdFila(), videoId: String(i.videoId || ''),
-                titulo: String(i.titulo || 'Música sem título'), cantor: String(i.cantor || 'Convidados')
-            }));
-        }
+        function lerJsonLocal(k, padrao) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } }
+        function criarIdFila() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `fila_${Date.now()}_${Math.random().toString(36).slice(2,9)}`; }
+        function normalizarFila(lista) { return (Array.isArray(lista) ? lista : []).filter(i => i && typeof i === "object").map(i => ({ ...i, filaId: i.filaId || criarIdFila(), videoId: String(i.videoId || ""), titulo: String(i.titulo || "Música sem título"), cantor: String(i.cantor || "Convidados") })); }
         function novaMusicaNaFila(m) { return { ...m, filaId: m.filaId || criarIdFila() }; }
-        function escaparTextoFila(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-        function formatarDuracao(s) { const n = Number(s); if (!Number.isFinite(n) || n <= 0) return 'Duração não obtida'; const t = Math.floor(n), m = Math.floor(t/60), sec = t%60; return `${m}:${String(sec).padStart(2,'0')}`; }
+        function escaparTextoFila(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+        function formatarDuracao(s) { const n = Number(s); if (!Number.isFinite(n) || n <= 0) return "Duração não obtida"; const t = Math.floor(n), m = Math.floor(t/60), sec = t%60; return `${m}:${String(sec).padStart(2,"0")}`; }
         function duracaoMuitoCurta(s) { const n = Number(s); return Number.isFinite(n) && n > 0 && n < 120; }
-        function duracaoIsoParaSegundos(iso) { const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || ''); return m ? (Number(m[1]||0)*3600 + Number(m[2]||0)*60 + Number(m[3]||0)) : null; }
+        function duracaoIsoParaSegundos(iso) { const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || ""); return m ? (Number(m[1]||0)*3600 + Number(m[2]||0)*60 + Number(m[3]||0)) : null; }
 
-        var filaDeReproducao = normalizarFila(lerJsonLocal('filaDeReproducao', []));
-        let historicoDeReproducao = lerJsonLocal('historicoDeReproducao', []);
-        let ranking = lerJsonLocal('ranking', []);
-        let cantoresSalvos = lerJsonLocal('cantoresSalvos', []);
-        let canaisFavoritos = lerJsonLocal('canaisFavoritos', ['Muramatsu Karaoke','Tequila Karaoke','Versão Karaokê']);
-        let usuariosAutorizados = lerJsonLocal('usuariosAutorizados', [{usuario:'leonard',senha:'123',tipo:'admin'},{usuario:'operador',senha:'123',tipo:'comum'}]);
-        let tempoPausaSegundos = parseInt(localStorage.getItem('tempoPausaSegundos'), 10) || 5;
-        let horarioLimiteVotacao = localStorage.getItem('horarioLimiteVotacao') || '22:00';
-        let bloqueioHorarioAtivo = localStorage.getItem('bloqueioHorarioAtivo') !== 'false';
-        let sistemaNotaAtivo = localStorage.getItem('sistemaNotaAtivo') !== 'false';
-        let videosComFalha = lerJsonLocal('videosComFalha', {});
-        let historicoPopUpPermanente = lerJsonLocal('historicoPopUpPermanente', []);
-        let pedidosPendentes = [];
-        let autoAprovar = false;
-        let musicaAtual = null;
-        let musicaPendente = null;
-        let musicaFalhaPendente = null;
-        let notaForcadaPeloDJ = null;
-        let contagemVotos = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 };
-        let totalVotosPublico = 0;
-        let telaAtivaAB = localStorage.getItem('telaAtivaAB') === 'B' ? 'B' : 'A';
-        let janelaTelaA = null, janelaTelaB = null, playerA = null, playerB = null, videoPendenteAB = null;
+        var filaDeReproducao = normalizarFila(lerJsonLocal("filaDeReproducao", []));
+        let historicoDeReproducao = lerJsonLocal("historicoDeReproducao", []);
+        let ranking = lerJsonLocal("ranking", []);
+        let cantoresSalvos = lerJsonLocal("cantoresSalvos", []);
+        let canaisFavoritos = lerJsonLocal("canaisFavoritos", ["Muramatsu Karaoke","Tequila Karaoke","Versão Karaokê"]);
+        let usuariosAutorizados = lerJsonLocal("usuariosAutorizados", [{usuario:"leonard",senha:"123",tipo:"admin"},{usuario:"operador",senha:"123",tipo:"comum"}]);
+        let tempoPausaSegundos = parseInt(localStorage.getItem("tempoPausaSegundos"), 10) || 5;
+        let horarioLimiteVotacao = localStorage.getItem("horarioLimiteVotacao") || "22:00";
+        let bloqueioHorarioAtivo = localStorage.getItem("bloqueioHorarioAtivo") !== "false";
+        let sistemaNotaAtivo = localStorage.getItem("sistemaNotaAtivo") !== "false";
+        let videosComFalha = lerJsonLocal("videosComFalha", {});
+        let historicoPopUpPermanente = lerJsonLocal("historicoPopUpPermanente", []);
+        let pedidosPendentes = [], autoAprovar = false;
+        let musicaAtual = null, musicaPendente = null, musicaFalhaPendente = null, notaForcadaPeloDJ = null;
+        let notaMostradaNestaMusica = false;
+        let contagemVotos = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 }, totalVotosPublico = 0;
+        let telaAtivaAB = localStorage.getItem("telaAtivaAB") === "B" ? "B" : "A";
+        let telaTV = null, playerTV = null, popUpFila = null;
         let streamMic = null, micAtivo = false, audioCtx = null, analyser = null, dataArray = null, intervaloMic = null, captando = false, somaEnergia = 0, qtdLeituras = 0;
-        let popUpFila = null;
 
-        const caminhoCantoresFirebase = 'configSistema/cantoresSalvos';
-        const caminhoVideosComFalha = 'configSistema/videosComFalha';
-        const caminhoHorarioLimite = 'configSistema/horarioLimiteVotacao';
-        const caminhoBloqueioHorarioAtivo = 'configSistema/bloqueioHorarioAtivo';
+        const caminhoCantoresFirebase = "configSistema/cantoresSalvos";
+        const caminhoVideosComFalha = "configSistema/videosComFalha";
+        const caminhoHorarioLimite = "configSistema/horarioLimiteVotacao";
+        const caminhoBloqueioHorarioAtivo = "configSistema/bloqueioHorarioAtivo";
 
-        function obterJanelaAB(m) { return m === 'B' ? janelaTelaB : janelaTelaA; }
-        function obterPlayerAtivo() { return telaAtivaAB === 'B' ? playerB : playerA; }
         function atualizarBotoesAB() {
-            document.getElementById('btn-tela-a')?.classList.toggle('ativa', telaAtivaAB === 'A');
-            document.getElementById('btn-tela-b')?.classList.toggle('ativa', telaAtivaAB === 'B');
+            document.querySelectorAll("#btn-tela-a").forEach(b => b.classList.toggle("ativa", telaAtivaAB === "A"));
+            document.querySelectorAll("#btn-tela-b").forEach(b => b.classList.toggle("ativa", telaAtivaAB === "B"));
         }
 
-        function abrirJanelaAB(modo) {
-            const alvo = modo === 'B' ? 'B' : 'A';
-            const existente = alvo === 'B' ? janelaTelaB : janelaTelaA;
-            if (existente && !existente.closed) { existente.focus(); return existente; }
-            const win = window.open('', alvo === 'B' ? 'TelaB_TESTE' : 'TelaA_TESTE', 'width=1024,height=640,resizable=1');
-            if (!win) { alert('Permita pop-ups para abrir a Tela ' + alvo + '.'); return null; }
-            const cor = alvo === 'B' ? '#ffeb3b' : '#00d2ff';
+        function aplicarTemaABNaTV() {
+            if (!telaTV || telaTV.closed) return;
+            const cor = telaAtivaAB === "B" ? "#ffeb3b" : "#00d2ff";
+            try {
+                const hud = telaTV.document.getElementById("hud-ab");
+                const info = telaTV.document.getElementById("info-faixa");
+                if (hud) { hud.textContent = "TELA " + telaAtivaAB + " · " + VERSAO_BUILD; hud.style.borderColor = cor; hud.style.color = cor; }
+                if (info) info.style.borderLeftColor = cor;
+            } catch (e) {}
+        }
+
+        function abrirTVUnica() {
+            if (telaTV && !telaTV.closed) { telaTV.focus(); aplicarTemaABNaTV(); return telaTV; }
+            const win = window.open("", "TelaTV_TESTE", "width=1024,height=640,resizable=1");
+            if (!win) { alert("Permita pop-ups para abrir a TV."); return null; }
             win.document.open();
-            win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><base href="${window.location.href}"><title>TELA ${alvo} — ${VERSAO_BUILD}</title>
-            <style>body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden;height:100vh;}#player{width:100vw;height:100vh;position:absolute;inset:0;}#hud{position:fixed;top:16px;left:16px;z-index:20;padding:8px 14px;border-radius:999px;border:2px solid ${cor};color:${cor};background:rgba(0,0,0,.8);font-weight:900;pointer-events:none;}#info{position:fixed;bottom:18px;left:18px;z-index:20;background:rgba(0,0,0,.82);padding:10px 14px;border-left:4px solid ${cor};pointer-events:none;}</style></head>
-            <body><div id="hud">TELA ${alvo} — ${VERSAO_BUILD}</div><div id="player"></div><div id="info"><strong id="ab-titulo">Aguardando música...</strong><div id="ab-cantor" style="color:#ccc;font-size:13px;"></div></div>
-            <script>function onYouTubeIframeAPIReady(){window.opener&&window.opener.registrarPlayerAB&&window.opener.registrarPlayerAB("${alvo}",YT);}<\/script>
+            win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><base href="${window.location.href}"><title>TV Karaokê — ${VERSAO_BUILD}</title>
+            <style>body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden;height:100vh;}#player{width:100vw;height:100vh;position:absolute;inset:0;z-index:1;}#hud-ab{position:fixed;top:16px;left:16px;z-index:30;padding:8px 14px;border-radius:999px;border:2px solid #00d2ff;color:#00d2ff;background:rgba(0,0,0,.8);font-weight:900;pointer-events:none;}#info-faixa{position:fixed;bottom:18px;left:18px;z-index:30;background:rgba(0,0,0,.82);padding:10px 14px;border-left:4px solid #00d2ff;pointer-events:none;}#tela-nota{display:none;position:fixed;inset:0;z-index:60;background:radial-gradient(circle,#2b0000,#09090d);flex-direction:column;align-items:center;justify-content:center;text-align:center;}#nota-num{font-size:150px;font-weight:900;color:#ffeb3b;line-height:1;}</style></head>
+            <body><div id="hud-ab">TELA A · ${VERSAO_BUILD}</div><div id="player"></div><div id="info-faixa"><strong id="ab-titulo">Aguardando música...</strong><div id="ab-cantor" style="color:#ccc;font-size:13px;"></div></div>
+            <div id="tela-nota"><div style="font-size:28px;color:#00d2ff;">PONTUAÇÃO FINAL</div><div id="nota-cantor" style="font-size:34px;margin:8px 0;"></div><div id="nota-num">--</div></div>
+            <script>function onYouTubeIframeAPIReady(){window.opener&&window.opener.montarPlayerTV&&window.opener.montarPlayerTV(YT);}<\/script>
             <script src="https://www.youtube.com/iframe_api"><\/script></body></html>`);
             win.document.close();
-            if (alvo === 'B') janelaTelaB = win; else janelaTelaA = win;
+            telaTV = win;
+            aplicarTemaABNaTV();
+            const btn = document.getElementById("botaoTV");
+            if (btn) { btn.textContent = "✅ TV CONECTADA (MESMA JANELA A/B)"; btn.style.background = "#17a2b8"; }
             return win;
         }
 
-        function registrarPlayerAB(modo, YT_API) {
-            const win = modo === 'B' ? janelaTelaB : janelaTelaA;
-            if (!win || win.closed) return;
-            const inst = new YT_API.Player(win.document.getElementById('player'), {
-                videoId: '', playerVars: { autoplay: 1, controls: 1, fs: 0 },
-                events: {
-                    onReady: () => { if (videoPendenteAB && telaAtivaAB === modo) { inst.loadVideoById(videoPendenteAB); inst.playVideo(); } },
-                    onStateChange: e => { if (e.data === 0 && telaAtivaAB === modo && filaDeReproducao.length > 0) tocarMusicaEspecifica(0); }
-                }
+        function montarPlayerTV(YT_API) {
+            if (!telaTV || telaTV.closed) return;
+            playerTV = new YT_API.Player(telaTV.document.getElementById("player"), {
+                videoId: "", playerVars: { autoplay: 1, controls: 1, fs: 0 },
+                events: { onStateChange: e => { if (e.data === 0 && musicaAtual && !notaMostradaNestaMusica) mostrarPontuacaoFinal(); } }
             });
-            if (modo === 'B') playerB = inst; else playerA = inst;
-            const btn = document.getElementById('botaoTV');
-            if (btn) { btn.innerHTML = '✅ TELA ' + telaAtivaAB + ' CONECTADA!'; btn.style.background = '#17a2b8'; }
-        }
-
-        function sincronizarEstadoAB(m) {
-            atualizarBotoesAB();
-            [janelaTelaA, janelaTelaB].forEach(win => {
-                if (!win || win.closed) return;
-                try {
-                    const t = win.document.getElementById('ab-titulo'); const c = win.document.getElementById('ab-cantor');
-                    if (t) t.textContent = m ? '🎵 ' + m.titulo : 'Aguardando próxima música...';
-                    if (c) c.textContent = m ? '🎤 ' + m.cantor : '';
-                } catch (e) {}
-            });
+            aplicarTemaABNaTV();
         }
 
         function alternarTelaAB(modo) {
-            telaAtivaAB = modo === 'B' ? 'B' : 'A';
-            localStorage.setItem('telaAtivaAB', telaAtivaAB);
-            database.ref('configSistema/telaAtiva').set(telaAtivaAB).catch(() => {});
-            abrirJanelaAB(telaAtivaAB);
-            sincronizarEstadoAB(musicaAtual);
+            telaAtivaAB = modo === "B" ? "B" : "A";
+            localStorage.setItem("telaAtivaAB", telaAtivaAB);
+            atualizarBotoesAB();
+            database.ref("configSistema/telaAtiva").set(telaAtivaAB).catch(() => {});
+            abrirTVUnica();
+            aplicarTemaABNaTV();
             atualizarResumoFila();
         }
 
-        function iniciarSistema() {
-            const som = document.getElementById('audio-tambores');
-            if (som) { som.muted = true; som.play().then(() => { som.pause(); som.currentTime = 0; som.muted = false; }).catch(() => {}); }
-            abrirJanelaAB(telaAtivaAB);
-            sincronizarEstadoAB(musicaAtual);
-            if (!micAtivo) toggleMicrofone();
-        }
+        function mostrarPontuacaoFinal() {
+            if (!musicaAtual || notaMostradaNestaMusica) return;
+            notaMostradaNestaMusica = true;
+            captando = false;
+            const bonus = (contagemVotos.excelente * 5) + (contagemVotos.muitobom * 3) + contagemVotos.bom - (contagemVotos.regular * 2) - (contagemVotos.ruim * 4);
+            const base = (qtdLeituras > 0 && micAtivo) ? Math.min(95, Math.floor(65 + (somaEnergia / qtdLeituras) * 1.5)) : (Math.floor(Math.random() * 26) + 68);
+            const nota = notaForcadaPeloDJ !== null ? notaForcadaPeloDJ : Math.max(50, Math.min(100, base + Math.max(-15, Math.min(15, bonus))));
+            notaForcadaPeloDJ = null;
+            const item = { nome: musicaAtual.cantor || "Convidados", titulo: musicaAtual.titulo || "Música", nota, votos: { ...contagemVotos }, tela: telaAtivaAB, ts: Date.now() };
+            ranking.push(item);
+            localStorage.setItem("ranking", JSON.stringify(ranking));
+            atualizarTelaRanking();
 
-        async function obterDuracoesVideos(ids) {
-            const unicos = [...new Set((ids || []).filter(id => /^[A-Za-z0-9_-]{11}$/.test(id)))];
-            if (!unicos.length) return {};
-            const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${unicos.join(',')}&key=${API_KEY}`);
-            const dados = await res.json();
-            const mapa = {};
-            (dados.items || []).forEach(v => { mapa[v.id] = duracaoIsoParaSegundos(v.contentDetails?.duration); });
-            return mapa;
-        }
-
-        function extrairVideoId(url) {
-            const m = String(url || '').match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i);
-            return m ? m[1] : null;
-        }
-
-        async function buscarNoYouTube() {
-            const termo = (document.getElementById('campoBusca')?.value || '').trim();
-            const div = document.getElementById('resultados');
-            if (!termo || !div) return;
-            const linkId = extrairVideoId(termo);
-            if (linkId) { abrirModalCantor(linkId, 'Música via Link'); return; }
-            div.innerHTML = '<p style="color:#00d2ff;">Buscando no YouTube...</p>';
-            try {
-                const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=12&q=${encodeURIComponent(termo + ' karaoke')}&type=video&key=${API_KEY}`);
-                const dados = await res.json();
-                if (!res.ok || dados.error) throw new Error(dados.error?.message || 'Erro na API do YouTube');
-                const itens = (dados.items || []).filter(v => v?.id?.videoId && !videosComFalha[v.id.videoId]);
-                if (!itens.length) { div.innerHTML = '<p style="color:#e52d27;">Nenhum vídeo encontrado.</p>'; return; }
-                const duracoes = await obterDuracoesVideos(itens.map(v => v.id.videoId)).catch(() => ({}));
-                div.innerHTML = '';
-                itens.forEach(v => {
-                    const vid = v.id.videoId, tit = v.snippet?.title || 'Sem título', canal = v.snippet?.channelTitle || 'YouTube', seg = duracoes[vid] || null;
-                    const card = document.createElement('div');
-                    card.className = 'item-resultado' + (duracaoMuitoCurta(seg) ? ' duracao-curta' : '');
-                    card.innerHTML = `<img src="${v.snippet?.thumbnails?.default?.url || ''}" alt=""><div class="info-resultado"><span class="titulo-video">${escaparTextoFila(tit)}</span><span class="nome-canal">${escaparTextoFila(canal)}</span><span class="duracao-video">⏱️ ${formatarDuracao(seg)}</span></div>`;
-                    card.onclick = () => abrirModalCantor(vid, tit, canal, seg);
-                    div.appendChild(card);
-                });
-            } catch (e) { div.innerHTML = `<p style="color:#e52d27;">Erro na busca: ${escaparTextoFila(e.message || e)}</p>`; }
-        }
-
-        function abrirModalCantor(videoId, titulo, canal = '', duracaoSegundos = null) {
-            musicaPendente = { videoId, titulo, canal, duracaoSegundos };
-            document.getElementById('input-nome-cantor').value = '';
-            renderizarCantoresSalvos();
-            document.getElementById('fundo-modal-cantor').style.display = 'block';
-            document.getElementById('modal-cantor').style.display = 'block';
-            document.getElementById('input-nome-cantor').focus();
-        }
-        function fecharModalCantor() { musicaPendente = null; document.getElementById('fundo-modal-cantor').style.display = 'none'; document.getElementById('modal-cantor').style.display = 'none'; }
-        function confirmarCantor(noTopo = false) {
-            const cantor = (document.getElementById('input-nome-cantor')?.value || '').trim() || 'Convidados';
-            if (musicaPendente) {
-                const nova = novaMusicaNaFila({ ...musicaPendente, cantor });
-                if (noTopo) filaDeReproducao.unshift(nova); else filaDeReproducao.push(nova);
-                registrarNoPopUpPermanente(nova);
-                atualizarTelaFila();
-                document.getElementById('campoBusca').value = '';
+            const win = abrirTVUnica();
+            if (win) {
+                try {
+                    win.document.getElementById("nota-cantor").textContent = "🎤 " + item.nome + " — " + item.titulo;
+                    win.document.getElementById("nota-num").textContent = nota;
+                    win.document.getElementById("tela-nota").style.display = "flex";
+                } catch (e) {}
             }
-            fecharModalCantor();
+            const som = document.getElementById("audio-tambores");
+            if (som) { som.volume = 0.25; som.currentTime = 0; som.play().catch(() => {}); }
+            database.ref("statusAtual").set({ cantor: "Avaliando...", titulo: "Nota: " + nota, id: "avaliando" }).catch(() => {});
+
+            setTimeout(() => {
+                if (telaTV && !telaTV.closed) { try { telaTV.document.getElementById("tela-nota").style.display = "none"; } catch (e) {} }
+                if (filaDeReproducao.length > 0) tocarMusicaEspecifica(0);
+                else { musicaAtual = null; atualizarTelaRanking(); }
+            }, 8000);
         }
 
-        function tocarMusicaEspecifica(i) {
-            const m = filaDeReproducao.splice(i, 1)[0]; if (!m) return;
-            musicaAtual = m; videoPendenteAB = m.videoId;
+        function carregarNaMesmaTV(m) {
+            musicaAtual = m; notaMostradaNestaMusica = false; captando = true; somaEnergia = 0; qtdLeituras = 0;
             historicoDeReproducao.push(m);
-            const win = abrirJanelaAB(telaAtivaAB);
-            if (win) sincronizarEstadoAB(m);
-            const p = obterPlayerAtivo();
-            if (p && typeof p.loadVideoById === 'function') { p.loadVideoById(m.videoId); p.playVideo(); }
-            database.ref('statusAtual').set({ cantor: m.cantor, titulo: m.titulo, tela: telaAtivaAB, id: Date.now() }).catch(() => {});
+            localStorage.setItem("historicoDeReproducao", JSON.stringify(historicoDeReproducao));
+            const win = abrirTVUnica();
+            if (win) {
+                try {
+                    win.document.getElementById("tela-nota").style.display = "none";
+                    win.document.getElementById("ab-titulo").textContent = "🎵 " + m.titulo;
+                    win.document.getElementById("ab-cantor").textContent = "🎤 " + m.cantor;
+                } catch (e) {}
+            }
+            aplicarTemaABNaTV();
+            if (playerTV && typeof playerTV.loadVideoById === "function") { playerTV.loadVideoById(m.videoId); playerTV.playVideo(); }
+            database.ref("votosAtual").remove().catch(() => {});
+            database.ref("statusAtual").set({ cantor: m.cantor, titulo: m.titulo, tela: telaAtivaAB, id: Date.now() }).catch(() => {});
             atualizarTelaFila(); atualizarTelaHistorico(); atualizarTelaRanking();
         }
 
+        function tocarMusicaEspecifica(i) { const m = filaDeReproducao.splice(i, 1)[0]; if (m) carregarNaMesmaTV(m); }
         function removerMusica(i) { filaDeReproducao.splice(i, 1); atualizarTelaFila(); }
         function moverMusica(i, d) { const j = i + d; if (j >= 0 && j < filaDeReproducao.length) { [filaDeReproducao[i], filaDeReproducao[j]] = [filaDeReproducao[j], filaDeReproducao[i]]; atualizarTelaFila(); } }
-        function pedirPosicaoMusica(i) { const p = prompt(`Mover para posição (1 a ${filaDeReproducao.length}):`, String(i+1)); const idx = Number(p)-1; if (idx >= 0 && idx < filaDeReproducao.length) { const [m] = filaDeReproducao.splice(i,1); filaDeReproducao.splice(idx,0,m); atualizarTelaFila(); } }
-        function editarCantorFila(i) { const n = prompt('Editar cantor:', filaDeReproducao[i].cantor); if (n && n.trim()) { filaDeReproducao[i].cantor = n.trim(); atualizarTelaFila(); } }
+        function pedirPosicaoMusica(i) { const p = prompt(`Posição (1 a ${filaDeReproducao.length}):`, String(i+1)); const idx = Number(p)-1; if (idx >= 0 && idx < filaDeReproducao.length) { const [m] = filaDeReproducao.splice(i,1); filaDeReproducao.splice(idx,0,m); atualizarTelaFila(); } }
+        function editarCantorFila(i) { const n = prompt("Editar cantor:", filaDeReproducao[i].cantor); if (n && n.trim()) { filaDeReproducao[i].cantor = n.trim(); atualizarTelaFila(); } }
 
         function atualizarResumoFila() {
-            const el = document.getElementById('resumo-fila');
+            const el = document.getElementById("resumo-fila");
             if (!el || !Array.isArray(filaDeReproducao)) return;
             const soma = filaDeReproducao.reduce((a, m) => a + (Number(m.duracaoSegundos) || 0), 0);
             el.innerHTML = `<strong>${filaDeReproducao.length}</strong> música(s) na fila · <strong>${formatarDuracao(soma)}</strong> · Tela ativa: <strong>Tela ${telaAtivaAB}</strong> · ${VERSAO_BUILD}`;
@@ -490,100 +437,108 @@
 
         function atualizarTelaFila(ignorarBackup = false) {
             filaDeReproducao = normalizarFila(filaDeReproducao);
-            localStorage.setItem('filaDeReproducao', JSON.stringify(filaDeReproducao));
-            if (!ignorarBackup) database.ref('backupFila').set(filaDeReproducao).catch(() => {});
-            const div = document.getElementById('fila');
-            if (div) div.innerHTML = filaDeReproducao.map((m, i) => `<div class="item-fila"><div class="fila-dados"><div class="fila-titulo">${i+1}º — ${escaparTextoFila(m.titulo)}</div><span class="nome-cantor">🎤 ${escaparTextoFila(m.cantor)}</span><span class="duracao-video">⏱️ ${formatarDuracao(m.duracaoSegundos)}</span></div><div class="botoes-acao"><button class="btn-acao" onclick="editarCantorFila(${i})">✏️</button><button class="btn-acao" onclick="tocarMusicaEspecifica(${i})">▶️</button><button class="btn-acao btn-mover-posicao" onclick="pedirPosicaoMusica(${i})">↕ Posição</button>${i>0?`<button class="btn-acao" onclick="moverMusica(${i},-1)">⬆️</button>`:''}${i<filaDeReproducao.length-1?`<button class="btn-acao" onclick="moverMusica(${i},1)">⬇️</button>`:''}<button class="btn-acao" onclick="removerMusica(${i})">❌</button></div></div>`).join('');
+            localStorage.setItem("filaDeReproducao", JSON.stringify(filaDeReproducao));
+            if (!ignorarBackup) database.ref("backupFila").set(filaDeReproducao).catch(() => {});
+            const div = document.getElementById("fila");
+            if (div) div.innerHTML = filaDeReproducao.map((m, i) => `<div class="item-fila"><div class="fila-dados"><div class="fila-titulo">${i+1}º — ${escaparTextoFila(m.titulo)}</div><span class="nome-cantor">🎤 ${escaparTextoFila(m.cantor)}</span><span class="duracao-video">⏱️ ${formatarDuracao(m.duracaoSegundos)}</span></div><div class="botoes-acao"><button class="btn-acao" onclick="editarCantorFila(${i})">✏️</button><button class="btn-acao" onclick="tocarMusicaEspecifica(${i})">▶️</button><button class="btn-acao btn-mover-posicao" onclick="pedirPosicaoMusica(${i})">↕ Posição</button>${i>0?`<button class="btn-acao" onclick="moverMusica(${i},-1)">⬆️</button>`:''}${i<filaDeReproducao.length-1?`<button class="btn-acao" onclick="moverMusica(${i},1)">⬇️</button>`:''}<button class="btn-acao" onclick="removerMusica(${i})">❌</button></div></div>`).join("");
             atualizarResumoFila(); atualizarPopUpFila();
         }
 
         function atualizarTelaHistorico() {
-            localStorage.setItem('historicoDeReproducao', JSON.stringify(historicoDeReproducao));
-            const div = document.getElementById('historico');
-            if (div) div.innerHTML = historicoDeReproducao.slice().reverse().map(m => `<div class="item-historico">✔️ ${escaparTextoFila(m.titulo)}<br><span class="nome-cantor">🎤 ${escaparTextoFila(m.cantor)}</span></div>`).join('');
+            const div = document.getElementById("historico");
+            if (div) div.innerHTML = historicoDeReproducao.slice().reverse().map(m => `<div class="item-historico">✔️ ${escaparTextoFila(m.titulo)}<br><span class="nome-cantor">🎤 ${escaparTextoFila(m.cantor)}</span></div>`).join("");
             renderizarEstatisticasAvancadas();
         }
 
         function atualizarTelaRanking() {
-            localStorage.setItem('ranking', JSON.stringify(ranking));
-            const div = document.getElementById('ranking');
+            const div = document.getElementById("ranking");
             if (!div) return;
-            const agora = musicaAtual ? `<div class="item-tocando-agora"><span class="ranking-agora-label">▶️ Tocando na Tela ${telaAtivaAB}</span><div class="ranking-titulo">🎵 ${escaparTextoFila(musicaAtual.titulo)}</div><span class="ranking-cantor">🎤 ${escaparTextoFila(musicaAtual.cantor)}</span></div>` : '';
-            const lista = [...ranking].sort((a,b) => b.nota - a.nota).map((item, i) => `<div class="item-ranking"><div class="ranking-cartao-cabecalho"><div class="ranking-cartao-dados"><span class="ranking-titulo">${i+1}º — ${escaparTextoFila(item.titulo)}</span><span class="ranking-cantor">🎤 ${escaparTextoFila(item.nome)}</span></div><div class="pontuacao"><small>Nota</small>${Number(item.nota)||0}</div></div></div>`).join('');
+            const agora = musicaAtual ? `<div class="item-tocando-agora"><span class="ranking-agora-label">▶️ Tocando na Tela ${telaAtivaAB}</span><div class="ranking-titulo">🎵 ${escaparTextoFila(musicaAtual.titulo)}</div><span class="ranking-cantor">🎤 ${escaparTextoFila(musicaAtual.cantor)}</span><div class="ranking-controles"><button class="btn-acao" style="flex:0 0 auto;width:auto;padding:0 9px;background:#ffc107;color:#111;font-size:12px;font-weight:bold;" onclick="mostrarPontuacaoFinal()">🏆 Nota Final</button></div></div>` : "";
+            const lista = [...ranking].sort((a,b) => b.nota - a.nota).map((r, i) => `<div class="item-ranking"><div class="ranking-cartao-cabecalho"><div class="ranking-cartao-dados"><span class="ranking-titulo">${i+1}º — ${escaparTextoFila(r.titulo)}</span><span class="ranking-cantor">🎤 ${escaparTextoFila(r.nome)}</span></div><div class="pontuacao"><small>Nota</small>${Number(r.nota)||0}</div></div></div>`).join("");
             div.innerHTML = agora + lista;
         }
 
-        function renderizarEstatisticasAvancadas() { const el = document.getElementById('estat-conteudo'); if (el) el.innerHTML = `<p class="estat-vazio">Total no histórico: ${historicoDeReproducao.length} música(s) · Build ${VERSAO_BUILD}</p>`; }
-        function renderizarChipsCanaisDiscretos() { const c = document.getElementById('container-chips-canais'); if (c) c.innerHTML = `<span style="font-weight:bold;">⭐ Preferência:</span>` + canaisFavoritos.map((x,i) => `<div class="chip-canal"><span class="ordem-badge">${i+1}º</span> ${escaparTextoFila(x)}</div>`).join(''); }
-        function renderizarCantoresSalvos() { const d = document.getElementById('lista-cantores-salvos'); if (d) d.innerHTML = cantoresSalvos.map(c => `<div class="chip-cantor"><span onclick="document.getElementById('input-nome-cantor').value='${escaparTextoFila(c)}'">${escaparTextoFila(c)}</span></div>`).join(''); }
-        function renderizarTabelaCanais() { const tb = document.getElementById('tabela-corpo-canais'); if (tb) tb.innerHTML = canaisFavoritos.map((c,i) => `<tr><td>${i+1}º</td><td>${escaparTextoFila(c)}</td><td style="text-align:right;"><button onclick="canaisFavoritos.splice(${i},1);localStorage.setItem('canaisFavoritos',JSON.stringify(canaisFavoritos));renderizarTabelaCanais();renderizarChipsCanaisDiscretos();">❌</button></td></tr>`).join(''); }
-        function adicionarNovoCanal() { const n = (document.getElementById('novo-canal-nome')?.value || '').trim(); if (n && !canaisFavoritos.includes(n)) { canaisFavoritos.push(n); localStorage.setItem('canaisFavoritos', JSON.stringify(canaisFavoritos)); database.ref('configSistema/canaisFavoritos').set(canaisFavoritos); document.getElementById('novo-canal-nome').value=''; renderizarTabelaCanais(); renderizarChipsCanaisDiscretos(); } }
-        function renderizarTabelaUsuarios() { const tb = document.getElementById('tabela-corpo-usuarios'); if (tb) tb.innerHTML = usuariosAutorizados.map((u,i) => `<tr><td>${escaparTextoFila(u.usuario)}</td><td>${u.tipo}</td><td style="text-align:right;"><button onclick="usuariosAutorizados.splice(${i},1);renderizarTabelaUsuarios();">❌</button></td></tr>`).join(''); }
-        function adicionarNovoUsuario() { const u = (document.getElementById('novo-user-nome')?.value||'').trim(), s = (document.getElementById('novo-user-senha')?.value||'').trim(), t = document.getElementById('novo-user-tipo')?.value||'comum'; if (u && s) { usuariosAutorizados.push({usuario:u,senha:s,tipo:t}); renderizarTabelaUsuarios(); } }
-        function renderizarTabelaCantores() { const tb = document.getElementById('tabela-corpo-cantores'); if (tb) tb.innerHTML = cantoresSalvos.map((c,i) => `<tr><td>${escaparTextoFila(c)}</td><td style="text-align:right;"><button onclick="cantoresSalvos.splice(${i},1);renderizarTabelaCantores();">🗑️</button></td></tr>`).join(''); }
-        function limparCantoresPeloPainel() { cantoresSalvos = []; database.ref(caminhoCantoresFirebase).remove(); renderizarTabelaCantores(); }
-        function limparCantores() { limparCantoresPeloPainel(); renderizarCantoresSalvos(); }
-        function renderizarVideosComFalha() { const tb = document.getElementById('tabela-videos-bloqueados'); if (tb) tb.innerHTML = Object.entries(videosComFalha).map(([id,x]) => `<tr><td>${escaparTextoFila(x.titulo||id)}</td><td>—</td><td style="text-align:right;"><button onclick="delete videosComFalha['${id}'];database.ref('${caminhoVideosComFalha}/${id}').remove();renderizarVideosComFalha();">Liberar</button></td></tr>`).join(''); }
-        function limparVideosComFalha() { videosComFalha = {}; database.ref(caminhoVideosComFalha).remove(); renderizarVideosComFalha(); }
-        function salvarTempoPausa() { tempoPausaSegundos = Math.max(0, parseInt(document.getElementById('input-tempo-pausa')?.value||'5',10)); localStorage.setItem('tempoPausaSegundos', tempoPausaSegundos); alert('Salvo!'); }
-        function salvarHorarioLimite() { const v = document.getElementById('input-horario-limite')?.value||'22:00'; horarioLimiteVotacao = v; localStorage.setItem('horarioLimiteVotacao', v); database.ref(caminhoHorarioLimite).set(v); alert('Horário salvo!'); }
-        function salvarAtivacaoHorario(v) { bloqueioHorarioAtivo = !!v; localStorage.setItem('bloqueioHorarioAtivo', String(v)); database.ref(caminhoBloqueioHorarioAtivo).set(bloqueioHorarioAtivo); }
-        function salvarSistemaNota(v) { sistemaNotaAtivo = !!v; localStorage.setItem('sistemaNotaAtivo', String(v)); database.ref('configSistema/sistemaNotaAtivo').set(sistemaNotaAtivo); }
-        function definirNotaManual() { const n = prompt('Nota (0 a 100):'); if (n !== null && !Number.isNaN(Number(n))) { notaForcadaPeloDJ = Number(n); const d = document.getElementById('display-nota-forcada'); if (d) { d.textContent = `Nota: ${n} |`; d.style.display = 'inline'; } } }
-
-        function abrirModalConfig() { renderizarTabelaCanais(); renderizarTabelaUsuarios(); renderizarTabelaCantores(); renderizarVideosComFalha(); document.getElementById('fundo-modal-config').style.display='block'; document.getElementById('modal-config').style.display='block'; }
-        function fecharModalConfig() { document.getElementById('fundo-modal-config').style.display='none'; document.getElementById('modal-config').style.display='none'; }
-        function mudarAba(aba, el) { document.querySelectorAll('.conteudo-aba').forEach(e => e.classList.remove('ativo')); document.querySelectorAll('.btn-aba').forEach(e => e.classList.remove('ativo')); document.getElementById('aba-'+aba)?.classList.add('ativo'); el?.classList.add('ativo'); }
-        function abrirManual() { document.getElementById('fundo-modal-manual').style.display='block'; document.getElementById('modal-manual-conteudo').style.display='block'; }
-        function fecharManual() { document.getElementById('fundo-modal-manual').style.display='none'; document.getElementById('modal-manual-conteudo').style.display='none'; }
-        function abrirCentralFotos() { document.getElementById('fundo-modal-central-fotos').style.display='block'; document.getElementById('modal-central-fotos').style.display='block'; carregarFotosAdmin(); }
-        function fecharCentralFotos() { document.getElementById('fundo-modal-central-fotos').style.display='none'; document.getElementById('modal-central-fotos').style.display='none'; }
-        function carregarFotosAdmin() { database.ref('fotosDia').once('value', snap => { const d = document.getElementById('lista-admin-fotos'); if (!d) return; let h = ''; snap.forEach(c => { const f = c.val(); if (f?.imagemBase64) h += `<div style="background:#222;padding:6px;border-radius:6px;text-align:center;"><img src="${f.imagemBase64}" style="width:100%;height:80px;object-fit:cover;"><p style="font-size:11px;color:#ffeb3b;">${escaparTextoFila(f.cantor||'')}</p></div>`; }); d.innerHTML = h || '<p style="color:#777;">Nenhuma foto.</p>'; }); }
-        function excluirSelecionadasAdmin() { alert('Use Excluir Todas no teste ou selecione na versão oficial.'); }
-        function excluirTodasAdmin() { if (confirm('Excluir todas as fotos?')) database.ref('fotosDia').remove().then(carregarFotosAdmin); }
-        function fecharModalVisualizar() { document.getElementById('fundo-modal-visualizar').style.display='none'; document.getElementById('modal-visualizar').style.display='none'; }
-        function abrirDetalhesVotos() { document.getElementById('detalhes-votos').innerHTML = Object.entries(contagemVotos).map(([k,v]) => `<div class="linha-voto"><span>${k}</span><strong>${v}</strong></div>`).join(''); document.getElementById('fundo-modal').style.display='block'; document.getElementById('modal-votos').style.display='block'; }
-        function fecharDetalhesVotos() { document.getElementById('fundo-modal').style.display='none'; document.getElementById('modal-votos').style.display='none'; }
-        function registrarNoPopUpPermanente(m) { historicoPopUpPermanente.push({...m, timestamp: Date.now()}); localStorage.setItem('historicoPopUpPermanente', JSON.stringify(historicoPopUpPermanente)); atualizarPopUpFila(); }
-        function abrirPopUpFila() { popUpFila = window.open('','PopUpFila','width=460,height=680,resizable=1'); if (popUpFila) { popUpFila.document.write('<!DOCTYPE html><html><body style="font-family:Arial;background:#121212;color:#fff;padding:18px;"><h2>Central de Segurança</h2><div id="conteudo-popup"></div></body></html>'); popUpFila.document.close(); atualizarPopUpFila(); } }
-        function atualizarPopUpFila() { if (popUpFila && !popUpFila.closed) { const d = popUpFila.document.getElementById('conteudo-popup'); if (d) d.innerHTML = filaDeReproducao.map((m,i) => `<div style="background:#222;padding:8px;margin:6px 0;">${i+1}º — ${escaparTextoFila(m.titulo)} (${escaparTextoFila(m.cantor)})</div>`).join(''); } }
-        function limparFila() { if (confirm('Esvaziar fila?')) { filaDeReproducao = []; atualizarTelaFila(); } }
-        function limparRanking() { if (confirm('Zerar ranking?')) { ranking = []; musicaAtual = null; atualizarTelaRanking(); } }
-        function limparHistorico() { if (confirm('Limpar histórico?')) { historicoDeReproducao = []; atualizarTelaHistorico(); } }
-        function resetarTudo() { if (confirm('Resetar tudo no teste?')) { filaDeReproducao = []; ranking = []; historicoDeReproducao = []; musicaAtual = null; database.ref('fotosDia').remove(); atualizarTelaFila(); atualizarTelaRanking(); atualizarTelaHistorico(); } }
-        function restaurarBackup() { database.ref('backupFila').once('value').then(s => { if (Array.isArray(s.val())) { filaDeReproducao = normalizarFila(s.val()); atualizarTelaFila(true); } }); }
-        function toggleAutoAprovar() { autoAprovar = !!document.getElementById('chkAutoAprovar')?.checked; }
-        function toggleBloqueioSistema() { database.ref('configSistema/bloqueado').once('value').then(s => database.ref('configSistema/bloqueado').set(!s.val())); }
-        function dispararReacaoTV(tipo, btn) { if (btn) { btn.classList.add('disparando'); setTimeout(() => btn.classList.remove('disparando'), 160); } database.ref('reacoesTV').push({ tipo, tela: telaAtivaAB, ts: Date.now() }).catch(() => {}); }
-        async function toggleMicrofone() {
-            const btn = document.getElementById('botaoMic');
-            if (!btn) return;
-            if (micAtivo) { if (streamMic) streamMic.getTracks().forEach(t => t.stop()); micAtivo = false; btn.style.background = '#e52d27'; }
-            else { try { streamMic = await navigator.mediaDevices.getUserMedia({audio:true}); micAtivo = true; btn.style.background = '#17a2b8'; } catch (e) { btn.style.background = '#e52d27'; } }
+        async function buscarNoYouTube() {
+            const termo = (document.getElementById("campoBusca")?.value || "").trim();
+            const div = document.getElementById("resultados");
+            if (!termo || !div) return;
+            div.innerHTML = "<p style='color:#00d2ff;'>Buscando...</p>";
+            try {
+                const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=12&q=${encodeURIComponent(termo + " karaoke")}&type=video&key=${API_KEY}`);
+                const dados = await res.json();
+                if (!res.ok || dados.error) throw new Error(dados.error?.message || "Erro no YouTube");
+                const itens = (dados.items || []).filter(v => v?.id?.videoId && !videosComFalha[v.id.videoId]);
+                const ids = itens.map(v => v.id.videoId);
+                const mapa = ids.length ? await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${ids.join(",")}&key=${API_KEY}`)).json() : { items: [] };
+                const dur = {}; (mapa.items || []).forEach(v => { dur[v.id] = duracaoIsoParaSegundos(v.contentDetails?.duration); });
+                div.innerHTML = "";
+                itens.forEach(v => {
+                    const vid = v.id.videoId, tit = v.snippet?.title || "Sem título", canal = v.snippet?.channelTitle || "YouTube", seg = dur[vid] || null;
+                    const card = document.createElement("div");
+                    card.className = "item-resultado" + (duracaoMuitoCurta(seg) ? " duracao-curta" : "");
+                    card.innerHTML = `<img src="${v.snippet?.thumbnails?.default?.url || ""}" alt=""><div class="info-resultado"><span class="titulo-video">${escaparTextoFila(tit)}</span><span class="nome-canal">${escaparTextoFila(canal)}</span><span class="duracao-video">⏱️ ${formatarDuracao(seg)}</span></div>`;
+                    card.onclick = () => abrirModalCantor(vid, tit, canal, seg);
+                    div.appendChild(card);
+                });
+            } catch (e) { div.innerHTML = `<p style="color:#e52d27;">Erro: ${escaparTextoFila(e.message || e)}</p>`; }
         }
 
-        database.ref('pedidos').on('value', snap => {
-            pedidosPendentes = []; snap.forEach(c => pedidosPendentes.push({ key: c.key, ...c.val() }));
-            const div = document.getElementById('pedidos-lista');
-            if (!div) return;
-            div.innerHTML = pedidosPendentes.length ? pedidosPendentes.map((p,i) => `<div class="item-fila">🎵 ${escaparTextoFila(p.titulo)}<br><small>🎤 ${escaparTextoFila(p.cantor)}</small><div class="botoes-acao"><button class="btn-acao" onclick="filaDeReproducao.push(novaMusicaNaFila(pedidosPendentes[${i}]));database.ref('pedidos').child('${p.key}').remove();atualizarTelaFila();">✅</button><button class="btn-acao" onclick="database.ref('pedidos').child('${p.key}').remove();">❌</button></div></div>`).join('') : '<p style="color:#aaa;text-align:center;">Nenhum pedido no momento.</p>';
-        });
-        database.ref('votosAtual').on('value', snap => {
-            totalVotosPublico = 0; contagemVotos = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 };
-            const v = snap.val(); if (v) Object.values(v).forEach(x => { if (contagemVotos[x.tipo] !== undefined) { contagemVotos[x.tipo]++; totalVotosPublico++; } });
-            const el = document.getElementById('contador-votos'); if (el) el.textContent = `📊 ${totalVotosPublico} votos ao vivo`;
-        });
-        database.ref('configSistema/bloqueado').on('value', s => {
-            const b = !!s.val(), btn = document.getElementById('btn-toggle-bloqueio');
-            if (btn) { btn.innerHTML = b ? '🔒 Sistema Bloqueado' : '🔓 Sistema Liberado'; btn.style.background = b ? '#b31217' : '#28a745'; }
-        });
-        database.ref('configSistema/telaAtiva').on('value', s => {
-            if (s.val() === 'A' || s.val() === 'B') { telaAtivaAB = s.val(); localStorage.setItem('telaAtivaAB', telaAtivaAB); atualizarBotoesAB(); atualizarResumoFila(); }
-        });
-        database.ref('configSistema/canaisFavoritos').on('value', s => { if (Array.isArray(s.val())) { canaisFavoritos = s.val(); renderizarChipsCanaisDiscretos(); } });
+        function abrirModalCantor(videoId, titulo, canal, duracaoSegundos) { musicaPendente = { videoId, titulo, canal, duracaoSegundos }; document.getElementById("input-nome-cantor").value = ""; renderizarCantoresSalvos(); document.getElementById("fundo-modal-cantor").style.display="block"; document.getElementById("modal-cantor").style.display="block"; }
+        function fecharModalCantor() { musicaPendente = null; document.getElementById("fundo-modal-cantor").style.display="none"; document.getElementById("modal-cantor").style.display="none"; }
+        function confirmarCantor(noTopo) { const cantor = (document.getElementById("input-nome-cantor")?.value || "").trim() || "Convidados"; if (musicaPendente) { const item = novaMusicaNaFila({ ...musicaPendente, cantor }); if (noTopo) filaDeReproducao.unshift(item); else filaDeReproducao.push(item); registrarNoPopUpPermanente(item); atualizarTelaFila(); document.getElementById("campoBusca").value = ""; } fecharModalCantor(); }
+        function renderizarCantoresSalvos() { const d = document.getElementById("lista-cantores-salvos"); if (d) d.innerHTML = cantoresSalvos.map(c => `<div class="chip-cantor"><span onclick="document.getElementById('input-nome-cantor').value='${escaparTextoFila(c)}'">${escaparTextoFila(c)}</span></div>`).join(""); }
+        function limparCantores() { cantoresSalvos = []; database.ref(caminhoCantoresFirebase).remove(); renderizarCantoresSalvos(); }
+        function renderizarChipsCanaisDiscretos() { const c = document.getElementById("container-chips-canais"); if (c) c.innerHTML = `<span style="font-weight:bold;">⭐ Preferência:</span>` + canaisFavoritos.map((x,i) => `<div class="chip-canal"><span class="ordem-badge">${i+1}º</span> ${escaparTextoFila(x)}</div>`).join(""); }
+        function renderizarTabelaCanais() { const tb = document.getElementById("tabela-corpo-canais"); if (tb) tb.innerHTML = canaisFavoritos.map((c,i) => `<tr><td>${i+1}º</td><td>${escaparTextoFila(c)}</td><td style="text-align:right;"><button onclick="canaisFavoritos.splice(${i},1);localStorage.setItem('canaisFavoritos',JSON.stringify(canaisFavoritos));renderizarTabelaCanais();renderizarChipsCanaisDiscretos();">❌</button></td></tr>`).join(""); }
+        function adicionarNovoCanal() { const n = (document.getElementById("novo-canal-nome")?.value || "").trim(); if (n && !canaisFavoritos.includes(n)) { canaisFavoritos.push(n); localStorage.setItem("canaisFavoritos", JSON.stringify(canaisFavoritos)); database.ref("configSistema/canaisFavoritos").set(canaisFavoritos); document.getElementById("novo-canal-nome").value=""; renderizarTabelaCanais(); renderizarChipsCanaisDiscretos(); } }
+        function renderizarTabelaUsuarios() { const tb = document.getElementById("tabela-corpo-usuarios"); if (tb) tb.innerHTML = usuariosAutorizados.map((u,i) => `<tr><td>${escaparTextoFila(u.usuario)}</td><td>${u.tipo}</td><td style="text-align:right;"><button onclick="usuariosAutorizados.splice(${i},1);renderizarTabelaUsuarios();">❌</button></td></tr>`).join(""); }
+        function adicionarNovoUsuario() { const u = (document.getElementById("novo-user-nome")?.value||"").trim(), s = (document.getElementById("novo-user-senha")?.value||"").trim(), t = document.getElementById("novo-user-tipo")?.value||"comum"; if (u && s) { usuariosAutorizados.push({usuario:u,senha:s,tipo:t}); renderizarTabelaUsuarios(); } }
+        function renderizarTabelaCantores() { const tb = document.getElementById("tabela-corpo-cantores"); if (tb) tb.innerHTML = cantoresSalvos.map((c,i) => `<tr><td>${escaparTextoFila(c)}</td><td style="text-align:right;"><button onclick="cantoresSalvos.splice(${i},1);renderizarTabelaCantores();">🗑️</button></td></tr>`).join(""); }
+        function limparCantoresPeloPainel() { limparCantores(); }
+        function renderizarVideosComFalha() { const tb = document.getElementById("tabela-videos-bloqueados"); if (tb) tb.innerHTML = Object.entries(videosComFalha).map(([id,x]) => `<tr><td>${escaparTextoFila(x.titulo||id)}</td><td>—</td><td style="text-align:right;"><button onclick="delete videosComFalha['${id}'];database.ref('${caminhoVideosComFalha}/${id}').remove();renderizarVideosComFalha();">Liberar</button></td></tr>`).join(""); }
+        function limparVideosComFalha() { videosComFalha = {}; database.ref(caminhoVideosComFalha).remove(); renderizarVideosComFalha(); }
+        function salvarTempoPausa() { tempoPausaSegundos = Math.max(0, parseInt(document.getElementById("input-tempo-pausa")?.value||"5",10)); localStorage.setItem("tempoPausaSegundos", tempoPausaSegundos); alert("Salvo!"); }
+        function salvarHorarioLimite() { const v = document.getElementById("input-horario-limite")?.value||"22:00"; horarioLimiteVotacao = v; localStorage.setItem("horarioLimiteVotacao", v); database.ref(caminhoHorarioLimite).set(v); alert("Horário salvo!"); }
+        function salvarAtivacaoHorario(v) { bloqueioHorarioAtivo = !!v; localStorage.setItem("bloqueioHorarioAtivo", String(v)); database.ref(caminhoBloqueioHorarioAtivo).set(bloqueioHorarioAtivo); }
+        function salvarSistemaNota(v) { sistemaNotaAtivo = !!v; localStorage.setItem("sistemaNotaAtivo", String(v)); database.ref("configSistema/sistemaNotaAtivo").set(sistemaNotaAtivo); }
+        function sincronizarCheckboxSistemaNota() { const cb = document.getElementById("chk-sistema-nota"); if (cb) cb.checked = sistemaNotaAtivo; }
+        function atualizarTextoHorarioLimite() { const s = document.getElementById("status-horario-limite"); if (s) s.textContent = `Limite: ${horarioLimiteVotacao}`; }
+        function definirNotaManual() { const n = prompt("Nota (0-100):"); if (n !== null && !Number.isNaN(Number(n))) { notaForcadaPeloDJ = Number(n); const d = document.getElementById("display-nota-forcada"); if (d) { d.textContent = `Nota: ${n} |`; d.style.display = "inline"; } } }
+        function abrirModalConfig() { renderizarTabelaCanais(); renderizarTabelaUsuarios(); renderizarTabelaCantores(); renderizarVideosComFalha(); atualizarTextoHorarioLimite(); sincronizarCheckboxSistemaNota(); document.getElementById("fundo-modal-config").style.display="block"; document.getElementById("modal-config").style.display="block"; }
+        function fecharModalConfig() { document.getElementById("fundo-modal-config").style.display="none"; document.getElementById("modal-config").style.display="none"; }
+        function mudarAba(aba, el) { document.querySelectorAll(".conteudo-aba").forEach(e=>e.classList.remove("ativo")); document.querySelectorAll(".btn-aba").forEach(e=>e.classList.remove("ativo")); document.getElementById("aba-"+aba)?.classList.add("ativo"); el?.classList.add("ativo"); }
+        function abrirManual() { document.getElementById("fundo-modal-manual").style.display="block"; document.getElementById("modal-manual-conteudo").style.display="block"; }
+        function fecharManual() { document.getElementById("fundo-modal-manual").style.display="none"; document.getElementById("modal-manual-conteudo").style.display="none"; }
+        function abrirCentralFotos() { document.getElementById("fundo-modal-central-fotos").style.display="block"; document.getElementById("modal-central-fotos").style.display="block"; carregarFotosAdmin(); }
+        function fecharCentralFotos() { document.getElementById("fundo-modal-central-fotos").style.display="none"; document.getElementById("modal-central-fotos").style.display="none"; }
+        function carregarFotosAdmin() { database.ref("fotosDia").once("value", snap => { const d = document.getElementById("lista-admin-fotos"); if (!d) return; let h = ""; snap.forEach(c => { const f = c.val(); if (f?.imagemBase64) h += `<div style="background:#222;padding:6px;border-radius:6px;text-align:center;"><img src="${f.imagemBase64}" style="width:100%;height:80px;object-fit:cover;"><p style="font-size:11px;color:#ffeb3b;">${escaparTextoFila(f.cantor||"")}</p></div>`; }); d.innerHTML = h || "<p style='color:#777;'>Nenhuma foto.</p>"; }); }
+        function excluirSelecionadasAdmin() { alert("Use Excluir Todas no teste."); }
+        function excluirTodasAdmin() { if (confirm("Excluir todas as fotos?")) database.ref("fotosDia").remove().then(carregarFotosAdmin); }
+        function fecharModalVisualizar() { document.getElementById("fundo-modal-visualizar").style.display="none"; document.getElementById("modal-visualizar").style.display="none"; }
+        function abrirDetalhesVotos() { document.getElementById("detalhes-votos").innerHTML = Object.entries(contagemVotos).map(([k,v])=>`<div class="linha-voto"><span>${k}</span><strong>${v}</strong></div>`).join(""); document.getElementById("fundo-modal").style.display="block"; document.getElementById("modal-votos").style.display="block"; }
+        function fecharDetalhesVotos() { document.getElementById("fundo-modal").style.display="none"; document.getElementById("modal-votos").style.display="none"; }
+        function registrarNoPopUpPermanente(m) { historicoPopUpPermanente.push({...m, timestamp:Date.now()}); localStorage.setItem("historicoPopUpPermanente", JSON.stringify(historicoPopUpPermanente)); atualizarPopUpFila(); }
+        function abrirPopUpFila() { popUpFila = window.open("","PopUpFila","width=460,height=680,resizable=1"); if (popUpFila) { popUpFila.document.write("<!DOCTYPE html><html><body style='font-family:Arial;background:#121212;color:#fff;padding:18px;'><h2>Central de Segurança</h2><div id='conteudo-popup'></div></body></html>"); popUpFila.document.close(); atualizarPopUpFila(); } }
+        function atualizarPopUpFila() { if (popUpFila && !popUpFila.closed) { const d = popUpFila.document.getElementById("conteudo-popup"); if (d) d.innerHTML = filaDeReproducao.map((m,i)=>`<div style='background:#222;padding:8px;margin:6px 0;'>${i+1}º — ${escaparTextoFila(m.titulo)} (${escaparTextoFila(m.cantor)})</div>`).join(""); } }
+        function limparFila() { if (confirm("Esvaziar fila?")) { filaDeReproducao = []; atualizarTelaFila(); } }
+        function limparRanking() { if (confirm("Zerar ranking?")) { ranking = []; musicaAtual = null; atualizarTelaRanking(); } }
+        function limparHistorico() { if (confirm("Limpar histórico?")) { historicoDeReproducao = []; atualizarTelaHistorico(); } }
+        function resetarTudo() { if (confirm("Resetar tudo no teste?")) { filaDeReproducao = []; ranking = []; historicoDeReproducao = []; musicaAtual = null; database.ref("fotosDia").remove(); atualizarTelaFila(); atualizarTelaRanking(); atualizarTelaHistorico(); } }
+        function restaurarBackup() { database.ref("backupFila").once("value").then(s => { if (Array.isArray(s.val())) { filaDeReproducao = normalizarFila(s.val()); atualizarTelaFila(true); } }); }
+        function toggleAutoAprovar() { autoAprovar = !!document.getElementById("chkAutoAprovar")?.checked; }
+        function toggleBloqueioSistema() { database.ref("configSistema/bloqueado").once("value").then(s => database.ref("configSistema/bloqueado").set(!s.val())); }
+        function dispararReacaoTV(tipo, btn) { if (btn) { btn.classList.add("disparando"); setTimeout(()=>btn.classList.remove("disparando"),160); } database.ref("reacoesTV").push({ tipo, tela: telaAtivaAB, ts: Date.now() }).catch(()=>{}); }
+        async function toggleMicrofone() { const btn = document.getElementById("botaoMic"); if (!btn) return; if (micAtivo) { streamMic?.getTracks().forEach(t=>t.stop()); micAtivo=false; btn.style.background="#e52d27"; } else { try { streamMic = await navigator.mediaDevices.getUserMedia({audio:true}); micAtivo=true; btn.style.background="#17a2b8"; } catch (e) {} } }
+        function renderizarEstatisticasAvancadas() { const el = document.getElementById("estat-conteudo"); if (el) el.innerHTML = `<p class="estat-vazio">Total no histórico: ${historicoDeReproducao.length} música(s) · Build ${VERSAO_BUILD}</p>`; }
+
+        database.ref("pedidos").on("value", snap => { pedidosPendentes = []; snap.forEach(c => pedidosPendentes.push({ key:c.key, ...c.val() })); const div = document.getElementById("pedidos-lista"); if (div) div.innerHTML = pedidosPendentes.length ? pedidosPendentes.map((p,i)=>`<div class="item-fila">🎵 ${escaparTextoFila(p.titulo)}<br><small>🎤 ${escaparTextoFila(p.cantor)}</small><div class="botoes-acao"><button class="btn-acao" onclick="filaDeReproducao.push(novaMusicaNaFila(pedidosPendentes[${i}]));database.ref('pedidos').child('${p.key}').remove();atualizarTelaFila();">✅</button><button class="btn-acao" onclick="database.ref('pedidos').child('${p.key}').remove();">❌</button></div></div>`).join("") : "<p style='color:#aaa;text-align:center;'>Nenhum pedido no momento.</p>"; });
+        database.ref("votosAtual").on("value", snap => { totalVotosPublico = 0; contagemVotos = { ruim:0, regular:0, bom:0, muitobom:0, excelente:0 }; const v = snap.val(); if (v) Object.values(v).forEach(x=>{ if (contagemVotos[x.tipo]!==undefined){ contagemVotos[x.tipo]++; totalVotosPublico++; } }); const el = document.getElementById("contador-votos"); if (el) el.textContent = `📊 ${totalVotosPublico} votos ao vivo`; });
+        database.ref("configSistema/bloqueado").on("value", s => { const b = !!s.val(), btn = document.getElementById("btn-toggle-bloqueio"); if (btn) { btn.innerHTML = b ? "🔒 Sistema Bloqueado" : "🔓 Sistema Liberado"; btn.style.background = b ? "#b31217" : "#28a745"; } });
+        database.ref("configSistema/telaAtiva").on("value", s => { if (s.val()==="A" || s.val()==="B") { telaAtivaAB = s.val(); localStorage.setItem("telaAtivaAB", telaAtivaAB); atualizarBotoesAB(); aplicarTemaABNaTV(); atualizarResumoFila(); } });
+        database.ref("configSistema/canaisFavoritos").on("value", s => { if (Array.isArray(s.val())) { canaisFavoritos = s.val(); renderizarChipsCanaisDiscretos(); } });
+        database.ref(caminhoVideosComFalha).on("value", s => { videosComFalha = s.exists() ? (s.val() || {}) : videosComFalha; renderizarVideosComFalha(); });
 
         renderizarChipsCanaisDiscretos(); atualizarBotoesAB(); atualizarTelaFila(true); atualizarTelaHistorico(); atualizarTelaRanking();
-        console.log('Karaoke TESTE ' + VERSAO_BUILD + ' pronto (sem login, isolado em karaoke-teste-e8178)');
     </script>
 </body>
 </html>
