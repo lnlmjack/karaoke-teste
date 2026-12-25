@@ -1,11 +1,11 @@
-index-versao-17.html
+index-versao-18.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 17</title>
+    <title>Painel do DJ - Karaokê | Versão 18</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-17.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 17</span>
+        <span>Versão 18</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -732,6 +732,7 @@ index-versao-17.html
             if (isNaN(val) || val < 0) val = 0;
             tempoPausaSegundos = val;
             localStorage.setItem('tempoPausaSegundos', tempoPausaSegundos);
+            database.ref('configSistema/tempoPausaSegundos').set(tempoPausaSegundos).catch(() => {});
             alert("Tempo de pausa salvo com sucesso!");
         }
 
@@ -1096,6 +1097,9 @@ index-versao-17.html
 
 
         iniciarSincronizacaoCantores();
+        database.ref('configSistema/tempoPausaSegundos').set(tempoPausaSegundos).catch(() => {});
+        database.ref('configSistema/horarioLimiteVotacao').transaction(v => v || horarioLimiteVotacao).catch(() => {});
+        database.ref('configSistema/bloqueioHorarioAtivo').transaction(v => v === null ? bloqueioHorarioAtivo : v).catch(() => {});
 
         
         const REACOES_CONFIG = {
@@ -1667,9 +1671,33 @@ index-versao-17.html
             }
         }
 
+        const idsPedidosVerificados = new Set();
         database.ref('pedidos').on('value', (snapshot) => {
             pedidosPendentes = [];
-            snapshot.forEach(child => { pedidosPendentes.push({ key: child.key, ...child.val() }); });
+            const idsParaConsultar = [];
+            snapshot.forEach(child => {
+                const p = { key: child.key, ...child.val() };
+                pedidosPendentes.push(p);
+                if (!Number(p.duracaoSegundos) && /^[A-Za-z0-9_-]{11}$/.test(String(p.videoId || '')) && !idsPedidosVerificados.has(p.videoId)) {
+                    idsParaConsultar.push(p.videoId);
+                }
+            });
+            if (idsParaConsultar.length) {
+                idsParaConsultar.forEach(id => idsPedidosVerificados.add(id));
+                obterDuracoesVideos(idsParaConsultar).then(mapa => {
+                    pedidosPendentes.forEach(p => {
+                        const seg = mapa[p.videoId];
+                        if (Number.isFinite(seg) && seg > 0) {
+                            const curta = duracaoMuitoCurta(seg);
+                            database.ref('pedidos').child(p.key).update({
+                                duracaoSegundos: seg,
+                                duracaoCurta: curta,
+                                avisoCurta: curta ? `Música curta (${formatarDuracao(seg)}) — pode estar incompleta` : ''
+                            }).catch(() => {});
+                        }
+                    });
+                }).catch(() => {});
+            }
             if (autoAprovar && pedidosPendentes.length > 0) {
                 pedidosPendentes.forEach(p => {
                     filaDeReproducao.push(novaMusicaNaFila({ videoId: p.videoId, titulo: p.titulo, cantor: p.cantor }));
@@ -1694,8 +1722,8 @@ index-versao-17.html
                 return;
             }
             divPedidos.innerHTML = pedidosPendentes.map((p, index) => `
-                <div class="item-fila" style="border-left: 5px solid #00d2ff; margin-bottom: 8px;">
-                    <span class="titulo-musica">🎵 ${p.titulo} <br> <span class="nome-cantor">🎤 Voz: ${p.cantor}</span></span>
+                <div class="item-fila" style="border-left: 5px solid ${duracaoMuitoCurta(p.duracaoSegundos) ? '#ff5252' : '#00d2ff'}; margin-bottom: 8px;">
+                    <span class="titulo-musica">🎵 ${p.titulo} <br> <span class="nome-cantor">🎤 Voz: ${p.cantor}</span>${p.duracaoSegundos ? `<span class="duracao-video ${duracaoMuitoCurta(p.duracaoSegundos) ? 'duracao-alerta' : ''}">⏱️ Duração: ${formatarDuracao(p.duracaoSegundos)}</span>` : ''}${duracaoMuitoCurta(p.duracaoSegundos) ? `<span class="aviso-duracao-curta">⚠️ Curta (menos de 2 min) — avise o espectador para escolher outra</span>` : ''}</span>
                     <div class="botoes-acao">
                         <button class="btn-acao" onclick="aprovarPedido(${index})" title="Aceitar">✅</button>
                         <button class="btn-acao" onclick="rejeitarPedido('${p.key}')" title="Recusar">❌</button>
@@ -3350,6 +3378,61 @@ index-versao-17.html
                     moverMusica(cmd.indice, 1);
                 } else if (cmd.acao === 'remover' && Number.isInteger(cmd.indice)) {
                     removerMusica(cmd.indice);
+                } else if (cmd.acao === 'mover_posicao' && Number.isInteger(cmd.indice) && Number.isInteger(cmd.posicao)) {
+                    moverMusicaParaPosicao(cmd.indice, cmd.posicao);
+                } else if (cmd.acao === 'salvar_pausa' && Number.isFinite(Number(cmd.tempo))) {
+                    tempoPausaSegundos = Math.max(0, Math.min(60, parseInt(cmd.tempo, 10)));
+                    localStorage.setItem('tempoPausaSegundos', tempoPausaSegundos);
+                } else if (cmd.acao === 'salvar_horario') {
+                    if (horaLimiteValida(cmd.horario)) {
+                        horarioLimiteVotacao = cmd.horario;
+                        revisaoConfiguracaoHorario++;
+                        localStorage.setItem('horarioLimiteVotacao', cmd.horario);
+                        database.ref(caminhoHorarioLimite).set(cmd.horario).catch(() => {});
+                    }
+                } else if (cmd.acao === 'salvar_bloqueio_horario') {
+                    bloqueioHorarioAtivo = !!cmd.ativo;
+                    revisaoConfiguracaoHorario++;
+                    localStorage.setItem('bloqueioHorarioAtivo', String(bloqueioHorarioAtivo));
+                    database.ref(caminhoBloqueioHorarioAtivo).set(bloqueioHorarioAtivo).catch(() => {});
+                } else if (cmd.acao === 'adicionar_canal' && cmd.nome) {
+                    const nomeC = String(cmd.nome).trim();
+                    if (nomeC && !canaisFavoritos.includes(nomeC)) {
+                        canaisFavoritos.push(nomeC);
+                        localStorage.setItem('canaisFavoritos', JSON.stringify(canaisFavoritos));
+                        sincronizarCanaisFirebase();
+                    }
+                } else if (cmd.acao === 'remover_canal' && Number.isInteger(cmd.indice) && canaisFavoritos[cmd.indice]) {
+                    canaisFavoritos.splice(cmd.indice, 1);
+                    localStorage.setItem('canaisFavoritos', JSON.stringify(canaisFavoritos));
+                    sincronizarCanaisFirebase();
+                } else if (cmd.acao === 'mover_canal' && Number.isInteger(cmd.indice) && Number.isInteger(cmd.delta)) {
+                    const dest = cmd.indice + cmd.delta;
+                    if (dest >= 0 && dest < canaisFavoritos.length) {
+                        const tmp = canaisFavoritos[cmd.indice];
+                        canaisFavoritos[cmd.indice] = canaisFavoritos[dest];
+                        canaisFavoritos[dest] = tmp;
+                        localStorage.setItem('canaisFavoritos', JSON.stringify(canaisFavoritos));
+                        sincronizarCanaisFirebase();
+                    }
+                } else if (cmd.acao === 'limpar_cantores_remoto') {
+                    limparListaCantoresFirebase().catch(() => {});
+                } else if (cmd.acao === 'liberar_video_falha' && cmd.videoId) {
+                    database.ref(caminhoVideosComFalha).child(String(cmd.videoId)).remove().catch(() => {});
+                } else if (cmd.acao === 'limpar_videos_falha') {
+                    database.ref(caminhoVideosComFalha).remove().catch(() => {});
+                } else if (cmd.acao === 'resetar_tudo_remoto') {
+                    filaDeReproducao = [];
+                    musicaFalhaPendente = null;
+                    ranking = [];
+                    historicoDeReproducao = [];
+                    musicaAtual = null;
+                    database.ref('fotosDia').remove().catch(() => {});
+                    atualizarTelaFila(false);
+                    atualizarTelaRanking();
+                    atualizarTelaHistorico();
+                } else if (cmd.acao === 'restaurar_backup_remoto') {
+                    restaurarBackup();
                 } else if (cmd.acao === 'editar_cantor' && Number.isInteger(cmd.indice) && cmd.cantor) {
                     if (filaDeReproducao[cmd.indice]) {
                         filaDeReproducao[cmd.indice].cantor = String(cmd.cantor).trim();
@@ -3404,4 +3487,4 @@ index-versao-17.html
     </script>
 </body>
 </html>
-Exibindo index-versao-17.html…
+Exibindo index-versao-18.html…
