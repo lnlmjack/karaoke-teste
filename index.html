@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.59</title>
+    <title>Painel do DJ - Karaokê | v2.60</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -80,7 +80,8 @@
         .ranking-votos-hint { margin-top: 8px; color: #777; font-size: 10px; text-align: right; }
         .item-tocando-agora { display: block; min-width: 0; margin: 10px 0; padding: 12px; box-sizing: border-box; border-left: 5px solid #00d2ff; border-radius: 6px; background: #1a2634; font-size: 14px; }
         .ranking-agora-label { display: block; margin-bottom: 4px; color: #00d2ff; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
-        .ranking-controles { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 7px; width: 100%; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); }
+        .ranking-controles { display: flex; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 5px; width: 100%; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); overflow: hidden; }
+        .ranking-controles .btn-acao { flex: 0 0 30px; width: 30px; height: 30px; font-size: 14px; }
         #contador-votos { background: #e52d27; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.5); display: inline-block; }
         #contador-votos:hover { transform: scale(1.05); background: #c21a15; }
         #modal-votos { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 30px; border-radius: 12px; z-index: 200; box-shadow: 0 10px 40px rgba(0,0,0,0.9); border: 2px solid #e52d27; width: 300px; }
@@ -335,7 +336,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.59</span>
+        <span>v2.60</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -1507,7 +1508,7 @@
             const div = document.getElementById('ranking'); if (!div) return;
             let html = '';
             if (musicaAtual) {
-                html += `<div class="item-tocando-agora"><span class="ranking-agora-label">▶️ Tocando agora</span><div class="ranking-titulo">🎵 ${escaparTextoFila(musicaAtual.titulo)}</div><span class="ranking-cantor">🎤 Voz: ${escaparTextoFila(musicaAtual.cantor)}</span><div class="ranking-controles"><button class="btn-acao" onclick="reiniciarMusicaAtual()" title="Voltar ao início">⏮️</button><button class="btn-acao" onclick="retrocederMusicaAtual()" title="Voltar 10 segundos">⏪</button><button class="btn-acao" onclick="pausarMusicaAtual()" title="Pausar ou continuar">⏯️</button>${sistemaNotaAtivo && !notaJaGeradaNestaMusica ? `<button class="btn-acao" onclick="finalizarMusicaAgora()" style="flex:0 0 auto;width:auto;padding:0 9px;background:#ffc107;color:#111;font-size:12px;font-weight:bold;">⏭️ Finalizar</button>` : ''}</div></div>`;
+                html += `<div class="item-tocando-agora"><span class="ranking-agora-label">▶️ Tocando agora</span><div class="ranking-titulo">🎵 ${escaparTextoFila(musicaAtual.titulo)}</div><span class="ranking-cantor">🎤 Voz: ${escaparTextoFila(musicaAtual.cantor)}</span><div class="ranking-controles"><button class="btn-acao" onclick="reiniciarMusicaAtual()" title="Voltar ao início">⏮️</button><button class="btn-acao" onclick="retrocederMusicaAtual()" title="Voltar 10 segundos">⏪</button><button class="btn-acao" onclick="pausarMusicaAtual()" title="Pausar ou continuar">⏯️</button>${sistemaNotaAtivo && !notaJaGeradaNestaMusica ? `<button class="btn-acao" onclick="finalizarMusicaAgora()" style="flex:1 1 auto;min-width:0;width:auto;height:30px;padding:0 8px;background:#ffc107;color:#111;font-size:11px;font-weight:bold;white-space:nowrap;">⏭️ Finalizar</button>` : ''}</div></div>`;
             }
             html += [...ranking].sort((a,b)=>(Number(b.nota)||0)-(Number(a.nota)||0)).map((item,i)=>`<div class="item-ranking" onclick="const e=document.getElementById('votos-rank-${i}');if(e)e.style.display=e.style.display==='none'?'block':'none';"><div class="ranking-cartao-cabecalho"><div class="ranking-cartao-dados"><span class="ranking-titulo">${i===0?'👑':'⭐'} ${i+1}º — ${escaparTextoFila(item.titulo)}</span><span class="ranking-cantor">🎤 Voz: ${escaparTextoFila(item.nome||item.cantor||'Convidados')}</span></div><div class="pontuacao"><small>Nota</small>${Number(item.nota)||0}</div></div><div id="votos-rank-${i}" class="ranking-votos" style="display:none;">🤯 ${item.votos?.excelente||0} | 🤩 ${item.votos?.muitobom||0} | 🙂 ${item.votos?.bom||0} | 😕 ${item.votos?.regular||0} | 😖 ${item.votos?.ruim||0}</div></div>`).join('');
             div.innerHTML = html;
