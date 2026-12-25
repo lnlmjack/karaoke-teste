@@ -152,7 +152,8 @@
                 <h3>🔍 Adicionar música</h3>
                 <div class="busca-box">
                     <input type="text" id="input-busca" placeholder="Nome da música...">
-                    <button onclick="buscarYoutube()">Buscar</button>
+                    <button type="button" onclick="buscarYoutube()">Buscar</button>
+                    <button type="button" class="btn-sair" onclick="limparBuscaYoutube()">Cancelar</button>
                 </div>
                 <div id="lista-resultados"></div>
             </div>
@@ -596,6 +597,12 @@
             } catch (e) {
                 div.innerHTML = '<p style="color:#ff6b6b;">Erro ao buscar.</p>';
             }
+        }
+        function limparBuscaYoutube() {
+            const inp = document.getElementById('input-busca');
+            const div = document.getElementById('lista-resultados');
+            if (inp) inp.value = '';
+            if (div) div.innerHTML = '';
         }
         function adicionarRemoto(videoId, titulo, canal, duracaoSegundos, noTopo) {
             const cantor = prompt('Quem vai cantar?', 'Convidados');
