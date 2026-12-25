@@ -11,7 +11,7 @@ controle.html
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #101014; color: #fff; margin: 0; padding: 0 0 92px 0; }
-        
+
         #tela-login { position: fixed; inset: 0; background: #0b0b0f; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; }
         .login-card { width: 100%; max-width: 340px; background: #1c1c24; border: 1px solid #333; border-radius: 16px; padding: 28px 22px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.6); }
         .login-card h1 { margin: 0 0 6px; font-size: 22px; color: #00d2ff; }
@@ -101,7 +101,6 @@ controle.html
     </div>
 
     <div class="conteudo">
-        <!-- ABA AGORA -->
         <div id="aba-agora" class="aba ativa">
             <div class="card">
                 <h3>▶️ Tocando agora</h3>
@@ -125,7 +124,6 @@ controle.html
             </div>
         </div>
 
-        <!-- ABA FILA -->
         <div id="aba-fila" class="aba">
             <div class="card">
                 <h3>🔍 Adicionar música</h3>
@@ -141,7 +139,6 @@ controle.html
             </div>
         </div>
 
-        <!-- ABA PEDIDOS -->
         <div id="aba-pedidos" class="aba">
             <div class="card">
                 <h3>📩 Pedidos pendentes (<span id="qtd-pedidos">0</span>)</h3>
@@ -149,7 +146,6 @@ controle.html
             </div>
         </div>
 
-        <!-- ABA EFEITOS -->
         <div id="aba-efeitos" class="aba">
             <div class="card">
                 <h3>🎉 Efeitos na TV</h3>
@@ -163,7 +159,6 @@ controle.html
             </div>
         </div>
 
-        <!-- ABA CONFIG (TUDO DO PAINEL COMUM) -->
         <div id="aba-config" class="aba">
             <div class="sub-abas">
                 <button class="sub-aba-btn ativa" onclick="mudarSubAba('geral', this)">⚙️ Geral</button>
@@ -243,7 +238,7 @@ controle.html
             </div>
         </div>
 
-        <div class="rodape-versao">Controle Remoto DJ · Versão 2.0 (compatível com Painel Versão 18)</div>
+        <div class="rodape-versao">Controle Remoto DJ · Versão 2.0 (compatível com Painel Versão 19)</div>
     </div>
 
     <nav class="nav-bottom">
@@ -270,15 +265,17 @@ controle.html
         const LIMITE_CURTA = 120;
 
         function verificarSessao() {
-            if (localStorage.getItem('controleDJLogado') === '1') {
-                document.getElementById('tela-login').style.display = 'none';
-            }
+            try {
+                if (localStorage.getItem('controleDJLogado') === '1') {
+                    document.getElementById('tela-login').style.display = 'none';
+                }
+            } catch (e) {}
         }
         function entrar() {
-            const u = document.getElementById('login-user').value.trim().toLowerCase();
-            const p = document.getElementById('login-pass').value.trim();
+            const u = (document.getElementById('login-user').value || '').trim().toLowerCase();
+            const p = (document.getElementById('login-pass').value || '').trim();
             if (u === 'leonard' && p === '123') {
-                localStorage.setItem('controleDJLogado', '1');
+                try { localStorage.setItem('controleDJLogado', '1'); } catch (e) {}
                 document.getElementById('tela-login').style.display = 'none';
                 document.getElementById('login-erro').style.display = 'none';
             } else {
@@ -286,7 +283,7 @@ controle.html
             }
         }
         function sair() {
-            localStorage.removeItem('controleDJLogado');
+            try { localStorage.removeItem('controleDJLogado'); } catch (e) {}
             location.reload();
         }
         document.getElementById('login-pass').addEventListener('keypress', e => { if (e.key === 'Enter') entrar(); });
@@ -468,7 +465,6 @@ controle.html
             document.getElementById('input-busca').value = '';
         }
 
-        // Config gerais
         let estadoBloqueado = false;
         database.ref('configSistema/bloqueado').on('value', s => {
             estadoBloqueado = !!s.val();
@@ -530,7 +526,6 @@ controle.html
             if (confirm('Deseja esvaziar a fila inteira?')) enviarComando({ acao: 'limpar_fila' });
         }
 
-        // Canais favoritos
         database.ref('configSistema/canaisFavoritos').on('value', s => {
             const canais = Array.isArray(s.val()) ? s.val() : [];
             const div = document.getElementById('lista-canais-remoto');
@@ -553,7 +548,6 @@ controle.html
             inp.value = '';
         }
 
-        // Cantores recentes
         database.ref('configSistema/cantoresSalvos').on('value', s => {
             const d = s.val();
             const lista = (d && Array.isArray(d.lista)) ? d.lista.filter(Boolean) : (Array.isArray(d) ? d.filter(Boolean) : []);
@@ -561,7 +555,6 @@ controle.html
             div.innerHTML = lista.length ? lista.map(n => `<div class="item-lista"><div class="item-titulo">🎤 ${escapar(n)}</div></div>`).join('') : '<p style="color:#888;">Lista vazia.</p>';
         });
 
-        // Vídeos com erro
         database.ref('configSistema/videosComFalha').on('value', s => {
             const obj = s.val() || {};
             const entries = Object.entries(obj);
@@ -576,7 +569,7 @@ controle.html
         });
 
         function escapar(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-        function escaparAttr(s) { return String(s || '').replace(/\/g,'\\').replace(/'/g,"\'").replace(/"/g,'&quot;'); }
+        function escaparAttr(s) { return String(s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
     </script>
 </body>
 </html>
