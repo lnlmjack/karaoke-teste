@@ -1,3 +1,5 @@
+controle-v2.5-v2.html
+100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -116,7 +118,7 @@
                     <button class="btn-ctrl" onclick="enviarComando({acao:'retroceder'})">⏪ -10 seg</button>
                     <button class="btn-ctrl" onclick="enviarComando({acao:'reiniciar'})">⏮️ Início</button>
                     <button class="btn-ctrl btn-amarelo" onclick="enviarComando({acao:'finalizar'})">⏭️ Finalizar e Nota</button>
-                    <button class="btn-ctrl btn-verde" style="grid-column: 1 / -1;" onclick="enviarComando({acao:'proxima'})">▶️ Próxima da Fila</button>
+                    <button class="btn-ctrl btn-verde" style="grid-column: 1 / -1;" onclick="proximaComCheck()">▶️ Próxima da Fila</button>
                 </div>
             </div>
 
@@ -349,8 +351,25 @@
             el.classList.add('ativa');
         }
 
+        let statusTVRemoto = { ativa: false, ts: 0 };
+        function tvEstaAtivaNoSistema() {
+            return !!(statusTVRemoto && statusTVRemoto.ativa && (Date.now() - Number(statusTVRemoto.ts || 0) < 8000));
+        }
+        function tocarIndiceComCheck(indice) {
+            if (!tvEstaAtivaNoSistema()) {
+                alert('⚠️ A TV não está ativa no sistema. Abra/conecte a tela da TV no notebook antes de dar Play.');
+                return;
+            }
+            enviarComando({ acao: 'tocar_indice', indice });
+        }
+        function proximaComCheck() {
+            if (!tvEstaAtivaNoSistema()) {
+                alert('⚠️ A TV não está ativa no sistema. Abra/conecte a tela da TV no notebook antes de dar Play.');
+                return;
+            }
+            enviarComando({ acao: 'proxima' });
+        }
         function enviarComando(obj) {
-            if (!database) return;
             database.ref('comandosDJ').push({ ...obj, ts: Date.now() });
         }
 
@@ -365,8 +384,24 @@
             return Number.isFinite(s) && s > 0 && s < LIMITE_CURTA;
         }
 
+        database.ref('configSistema/tvAtiva').on('value', s => {
+            const v = s.val();
+            statusTVRemoto = (v && typeof v === 'object') ? v : { ativa: false, ts: 0 };
+        });
+        database.ref('statusAtual').on('value', snap => {
+            const st = snap.val();
+            document.getElementById('agora-titulo').textContent = (st && st.titulo) ? st.titulo : 'Nenhuma música tocando';
+            document.getElementById('agora-cantor').textContent = (st && st.cantor) ? ('🎤 ' + st.cantor) : '--';
+        });
+
+        database.ref('votosAtual').on('value', snap => {
+            const votos = snap.val();
+            const c = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 };
+            if (votos) Object.values(votos).forEach(v => { if (c[v.tipo] !== undefined) c[v.tipo]++; });
+            Object.keys(c).forEach(k => { const el = document.getElementById('v-' + k); if (el) el.textContent = c[k]; });
+        });
+
         let statusPreloadRemoto = null;
-        let ultimaFilaControle = [];
         function renderizarFilaControle(fila) {
             document.getElementById('qtd-fila').textContent = fila.length;
             const div = document.getElementById('lista-fila');
@@ -398,7 +433,7 @@
                         ${ehCurta(m.duracaoSegundos) ? '<span class="alerta-curta">⚠️ Tempo pequeno (&lt; 2 min)</span>' : ''}
                         ${barraHtml}
                         <div class="item-acoes" style="margin-top:8px;">
-                            <button class="btn-mini ok" onclick="enviarComando({acao:'tocar_indice',indice:${i}})">▶️</button>
+                            <button class="btn-mini ok" onclick="tocarIndiceComCheck(${i})">▶️</button>
                             <button class="btn-mini" onclick="pedirPosicao(${i}, ${fila.length})">↕ Posição</button>
                             <button class="btn-mini" onclick="editarCantor(${i}, '${escaparAttr(m.cantor)}')">✏️</button>
                             ${i > 0 ? `<button class="btn-mini" onclick="enviarComando({acao:'subir',indice:${i}})">⬆️</button>` : ''}
@@ -409,31 +444,29 @@
                 `;
             }).join('');
         }
+        let ultimaFilaControle = [];
+        database.ref('backupFila').on('value', snap => {
+            ultimaFilaControle = Array.isArray(snap.val()) ? snap.val() : [];
+            renderizarFilaControle(ultimaFilaControle);
+        });
+        database.ref('configSistema/statusPreload').on('value', snap => {
+            statusPreloadRemoto = snap.val() || null;
+            renderizarFilaControle(ultimaFilaControle);
+        });
 
-        if (database) {
-            database.ref('statusAtual').on('value', snap => {
-                const st = snap.val();
-                document.getElementById('agora-titulo').textContent = (st && st.titulo) ? st.titulo : 'Nenhuma música tocando';
-                document.getElementById('agora-cantor').textContent = (st && st.cantor) ? ('🎤 ' + st.cantor) : '--';
-            });
+        function pedirPosicao(indice, total) {
+            const resp = prompt(`Mover para qual posição? (1 a ${total})`, String(indice + 1));
+            if (resp === null) return;
+            const pos = parseInt(resp, 10);
+            if (isNaN(pos) || pos < 1 || pos > total) return alert('Posição inválida.');
+            enviarComando({ acao: 'mover_posicao', indice, posicao: pos });
+        }
+        function editarCantor(i, atual) {
+            const novo = prompt('Novo nome do cantor:', atual);
+            if (novo && novo.trim()) enviarComando({ acao: 'editar_cantor', indice: i, cantor: novo.trim() });
+        }
 
-            database.ref('votosAtual').on('value', snap => {
-                const votos = snap.val();
-                const c = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 };
-                if (votos) Object.values(votos).forEach(v => { if (c[v.tipo] !== undefined) c[v.tipo]++; });
-                Object.keys(c).forEach(k => { const el = document.getElementById('v-' + k); if (el) el.textContent = c[k]; });
-            });
-
-            database.ref('backupFila').on('value', snap => {
-                ultimaFilaControle = Array.isArray(snap.val()) ? snap.val() : [];
-                renderizarFilaControle(ultimaFilaControle);
-            });
-            database.ref('configSistema/statusPreload').on('value', snap => {
-                statusPreloadRemoto = snap.val() || null;
-                renderizarFilaControle(ultimaFilaControle);
-            });
-
-            database.ref('pedidos').on('value', snap => {
+        database.ref('pedidos').on('value', snap => {
                 const lista = [];
                 snap.forEach(ch => {
                     const val = ch.val();
@@ -476,55 +509,7 @@
                 if (div) div.innerHTML = `<p style="color:#ff6b6b;text-align:center;">Erro ao ler pedidos: ${escapar(err && err.message ? err.message : 'sem permissão')}</p>`;
             });
 
-            database.ref('configSistema/canaisFavoritos').on('value', s => {
-                const canais = Array.isArray(s.val()) ? s.val() : [];
-                const div = document.getElementById('lista-canais-remoto');
-                div.innerHTML = canais.length ? canais.map((c, i) => `
-                    <div class="item-lista">
-                        <div class="item-titulo">${i + 1}º — ${escapar(c)}</div>
-                        <div class="item-acoes">
-                            ${i > 0 ? `<button class="btn-mini" onclick="enviarComando({acao:'mover_canal',indice:${i},delta:-1})">⬆️</button>` : ''}
-                            ${i < canais.length - 1 ? `<button class="btn-mini" onclick="enviarComando({acao:'mover_canal',indice:${i},delta:1})">⬇️</button>` : ''}
-                            <button class="btn-mini del" onclick="enviarComando({acao:'remover_canal',indice:${i}})">❌</button>
-                        </div>
-                    </div>
-                `).join('') : '<p style="color:#888;">Nenhum canal.</p>';
-            });
-
-            database.ref('configSistema/cantoresSalvos').on('value', s => {
-                const d = s.val();
-                const lista = (d && Array.isArray(d.lista)) ? d.lista.filter(Boolean) : (Array.isArray(d) ? d.filter(Boolean) : []);
-                const div = document.getElementById('lista-cantores-remoto');
-                div.innerHTML = lista.length ? lista.map(n => `<div class="item-lista"><div class="item-titulo">🎤 ${escapar(n)}</div></div>`).join('') : '<p style="color:#888;">Lista vazia.</p>';
-            });
-
-            database.ref('configSistema/videosComFalha').on('value', s => {
-                const obj = s.val() || {};
-                const entries = Object.entries(obj);
-                const div = document.getElementById('lista-bloqueios-remoto');
-                div.innerHTML = entries.length ? entries.map(([id, info]) => `
-                    <div class="item-lista curta">
-                        <div class="item-titulo">${escapar(info.titulo || id)}</div>
-                        <div class="item-sub">${escapar(info.motivo || 'Erro de reprodução')}</div>
-                        <button class="btn-mini ok" onclick="enviarComando({acao:'liberar_video_falha',videoId:'${id}'})">Liberar</button>
-                    </div>
-                `).join('') : '<p style="color:#888;">Nenhum vídeo bloqueado.</p>';
-            });
-        }
-
-        function pedirPosicao(indice, total) {
-            const resp = prompt(`Mover para qual posição? (1 a ${total})`, String(indice + 1));
-            if (resp === null) return;
-            const pos = parseInt(resp, 10);
-            if (isNaN(pos) || pos < 1 || pos > total) return alert('Posição inválida.');
-            enviarComando({ acao: 'mover_posicao', indice, posicao: pos });
-        }
-        function editarCantor(i, atual) {
-            const novo = prompt('Novo nome do cantor:', atual);
-            if (novo && novo.trim()) enviarComando({ acao: 'editar_cantor', indice: i, cantor: novo.trim() });
-        }
         function recusarEavisar(key) {
-            if (!database) return;
             const msg = prompt('Mensagem para o espectador:', 'Essa música está incompleta/curta. Por favor, escolha outra versão completa.');
             if (msg === null) return;
             database.ref('pedidos').child(key).update({
@@ -545,7 +530,7 @@
         };
         function dispararReacao(tipo) {
             const cfg = REACOES[tipo];
-            if (!cfg || !database) return;
+            if (!cfg) return;
             database.ref('reacoesTV').push({ tipo, ...cfg, ts: Date.now() + Math.random() });
         }
 
@@ -613,48 +598,48 @@
         }
 
         let estadoBloqueado = false;
-        let estadoNotas = true;
-        let estadoBlqHorario = true;
-        if (database) {
-            database.ref('configSistema/bloqueado').on('value', s => {
-                estadoBloqueado = !!s.val();
-                const b = document.getElementById('btn-bloqueio');
-                b.textContent = estadoBloqueado ? 'Bloqueado' : 'Liberado';
-                b.className = 'btn-mini ' + (estadoBloqueado ? 'del' : 'ok');
-            });
-            database.ref('configSistema/sistemaNotaAtivo').on('value', s => {
-                estadoNotas = s.exists() ? s.val() !== false : true;
-                const b = document.getElementById('btn-notas');
-                b.textContent = estadoNotas ? 'Ativo' : 'Desativado';
-                b.className = 'btn-mini ' + (estadoNotas ? 'ok' : 'del');
-            });
-            database.ref('configSistema/bloqueioHorarioAtivo').on('value', s => {
-                estadoBlqHorario = s.exists() ? s.val() !== false : true;
-                const b = document.getElementById('btn-blq-horario');
-                b.textContent = estadoBlqHorario ? 'Ativo' : 'Desativado';
-                b.className = 'btn-mini ' + (estadoBlqHorario ? 'ok' : 'del');
-            });
-            database.ref('configSistema/tempoPausaSegundos').on('value', s => {
-                const inp = document.getElementById('input-pausa');
-                if (inp && document.activeElement !== inp && s.exists()) inp.value = s.val();
-            });
-            database.ref('configSistema/horarioLimiteVotacao').on('value', s => {
-                const inp = document.getElementById('input-horario');
-                if (inp && document.activeElement !== inp && s.val()) inp.value = s.val();
-            });
-        }
+        database.ref('configSistema/bloqueado').on('value', s => {
+            estadoBloqueado = !!s.val();
+            const b = document.getElementById('btn-bloqueio');
+            b.textContent = estadoBloqueado ? 'Bloqueado' : 'Liberado';
+            b.className = 'btn-mini ' + (estadoBloqueado ? 'del' : 'ok');
+        });
+        function toggleBloqueio() { database.ref('configSistema/bloqueado').set(!estadoBloqueado); }
 
-        function toggleBloqueio() { if (database) database.ref('configSistema/bloqueado').set(!estadoBloqueado); }
-        function toggleNotas() { if (database) database.ref('configSistema/sistemaNotaAtivo').set(!estadoNotas); }
+        let estadoNotas = true;
+        database.ref('configSistema/sistemaNotaAtivo').on('value', s => {
+            estadoNotas = s.exists() ? s.val() !== false : true;
+            const b = document.getElementById('btn-notas');
+            b.textContent = estadoNotas ? 'Ativo' : 'Desativado';
+            b.className = 'btn-mini ' + (estadoNotas ? 'ok' : 'del');
+        });
+        function toggleNotas() { database.ref('configSistema/sistemaNotaAtivo').set(!estadoNotas); }
+
+        let estadoBlqHorario = true;
+        database.ref('configSistema/bloqueioHorarioAtivo').on('value', s => {
+            estadoBlqHorario = s.exists() ? s.val() !== false : true;
+            const b = document.getElementById('btn-blq-horario');
+            b.textContent = estadoBlqHorario ? 'Ativo' : 'Desativado';
+            b.className = 'btn-mini ' + (estadoBlqHorario ? 'ok' : 'del');
+        });
         function toggleBloqueioHorario() { enviarComando({ acao: 'salvar_bloqueio_horario', ativo: !estadoBlqHorario }); }
 
+        database.ref('configSistema/tempoPausaSegundos').on('value', s => {
+            const inp = document.getElementById('input-pausa');
+            if (inp && document.activeElement !== inp && s.exists()) inp.value = s.val();
+        });
         function salvarPausaRemoto() {
             const v = parseInt(document.getElementById('input-pausa').value, 10);
             if (isNaN(v) || v < 0) return alert('Tempo inválido.');
-            if (database) database.ref('configSistema/tempoPausaSegundos').set(v).catch(() => {});
+            database.ref('configSistema/tempoPausaSegundos').set(v).catch(() => {});
             enviarComando({ acao: 'salvar_pausa', tempo: v });
             alert('Pausa salva: ' + v + 's');
         }
+
+        database.ref('configSistema/horarioLimiteVotacao').on('value', s => {
+            const inp = document.getElementById('input-horario');
+            if (inp && document.activeElement !== inp && s.val()) inp.value = s.val();
+        });
         function salvarHorarioRemoto() {
             const h = document.getElementById('input-horario').value;
             if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) return alert('Horário inválido.');
@@ -700,6 +685,21 @@
         function limparFilaRemoto() {
             if (confirm('Deseja esvaziar a fila inteira?')) enviarComando({ acao: 'limpar_fila' });
         }
+
+        database.ref('configSistema/canaisFavoritos').on('value', s => {
+            const canais = Array.isArray(s.val()) ? s.val() : [];
+            const div = document.getElementById('lista-canais-remoto');
+            div.innerHTML = canais.length ? canais.map((c, i) => `
+                <div class="item-lista">
+                    <div class="item-titulo">${i + 1}º — ${escapar(c)}</div>
+                    <div class="item-acoes">
+                        ${i > 0 ? `<button class="btn-mini" onclick="enviarComando({acao:'mover_canal',indice:${i},delta:-1})">⬆️</button>` : ''}
+                        ${i < canais.length - 1 ? `<button class="btn-mini" onclick="enviarComando({acao:'mover_canal',indice:${i},delta:1})">⬇️</button>` : ''}
+                        <button class="btn-mini del" onclick="enviarComando({acao:'remover_canal',indice:${i}})">❌</button>
+                    </div>
+                </div>
+            `).join('') : '<p style="color:#888;">Nenhum canal.</p>';
+        });
         function adicionarCanalRemoto() {
             const inp = document.getElementById('input-canal');
             const nome = inp.value.trim();
@@ -708,8 +708,29 @@
             inp.value = '';
         }
 
+        database.ref('configSistema/cantoresSalvos').on('value', s => {
+            const d = s.val();
+            const lista = (d && Array.isArray(d.lista)) ? d.lista.filter(Boolean) : (Array.isArray(d) ? d.filter(Boolean) : []);
+            const div = document.getElementById('lista-cantores-remoto');
+            div.innerHTML = lista.length ? lista.map(n => `<div class="item-lista"><div class="item-titulo">🎤 ${escapar(n)}</div></div>`).join('') : '<p style="color:#888;">Lista vazia.</p>';
+        });
+
+        database.ref('configSistema/videosComFalha').on('value', s => {
+            const obj = s.val() || {};
+            const entries = Object.entries(obj);
+            const div = document.getElementById('lista-bloqueios-remoto');
+            div.innerHTML = entries.length ? entries.map(([id, info]) => `
+                <div class="item-lista curta">
+                    <div class="item-titulo">${escapar(info.titulo || id)}</div>
+                    <div class="item-sub">${escapar(info.motivo || 'Erro de reprodução')}</div>
+                    <button class="btn-mini ok" onclick="enviarComando({acao:'liberar_video_falha',videoId:'${id}'})">Liberar</button>
+                </div>
+            `).join('') : '<p style="color:#888;">Nenhum vídeo bloqueado.</p>';
+        });
+
         function escapar(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-        function escaparAttr(s) { return String(s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+        function escaparAttr(s) { return String(s || '').replace(/\/g,'\\').replace(/'/g,"\'").replace(/"/g,'&quot;'); }
     </script>
 </body>
 </html>
+Exibindo controle-v2.5-v2.html…
