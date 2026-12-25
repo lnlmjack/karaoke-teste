@@ -1,11 +1,11 @@
-index-versao-4.html
+index-versao-5.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 4</title>
+    <title>Painel do DJ - Karaokê | Versão 5</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-4.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 4</span>
+        <span>Versão 5</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2222,25 +2222,61 @@ index-versao-4.html
         function iniciarMonitorPreload(vid) {
             pararMonitorPreload();
             let ticks = 0;
+            let ultimoPct = -1;
+            let ciclosSemAvanco = 0;
+            let reestimulado = false;
+
             preloadTimer = setInterval(() => {
                 ticks++;
                 if (!filaDeReproducao.length || String(filaDeReproducao[0].videoId || '').trim() !== vid) {
                     pararMonitorPreload();
                     return;
                 }
+                const reserva = getPlayerReserva();
                 const pctReal = lerFracaoBufferReserva();
+
                 if (pctReal !== null && pctReal > preloadPct) {
                     preloadPct = pctReal;
                 }
+
+                // Se o player reserva pausou cedo (ex: 9%) e parou de baixar, tenta um leve play/pause curto
+                // para destravar o buffer do YouTube sem vazar som (mantendo mute e volume 0).
+                if (preloadPct === ultimoPct && preloadPct > 0 && preloadPct < 95) {
+                    ciclosSemAvanco++;
+                } else {
+                    ciclosSemAvanco = 0;
+                    ultimoPct = preloadPct;
+                }
+
+                if (ciclosSemAvanco >= 8 && !reestimulado && reserva && typeof reserva.playVideo === 'function') {
+                    reestimulado = true;
+                    ciclosSemAvanco = 0;
+                    try {
+                        reserva.mute();
+                        reserva.setVolume(0);
+                        reserva.playVideo();
+                        setTimeout(() => {
+                            try {
+                                if (preloadedVideoId === vid && reserva && typeof reserva.pauseVideo === 'function') {
+                                    reserva.pauseVideo();
+                                }
+                            } catch (e) {}
+                        }, 900);
+                    } catch (e) {}
+                }
+
                 if (preloadPct >= 99) {
                     preloadPct = 100;
                     preloadStatus = 'pronto';
-                } else if (pctReal !== null && pctReal >= 15) {
+                    pararMonitorPreload();
+                } else if (pctReal !== null && pctReal >= 25) {
                     preloadStatus = 'pronto';
                 }
+
                 atualizarBadgePreloadFila();
-                if (ticks >= 45 && preloadStatus === 'carregando') {
-                    preloadStatus = 'pronto';
+
+                if (ticks >= 60) {
+                    if (preloadPct > 0) preloadStatus = 'pronto';
                     atualizarBadgePreloadFila();
                     pararMonitorPreload();
                 }
@@ -2349,19 +2385,24 @@ index-versao-4.html
                     if (slot !== slotAtivo) {
                         if (preloadedVideoId) {
                             const r = getPlayerReserva();
-                            if (e.data === 1 && r && typeof r.pauseVideo === 'function') {
-                                try {
-                                    r.mute();
-                                    r.pauseVideo();
-                                    if (typeof r.seekTo === 'function') r.seekTo(0, true);
-                                } catch (err) {}
-                            }
                             const f = lerFracaoBufferReserva();
                             if (f !== null && f > preloadPct) {
                                 preloadPct = f;
                             }
-                            if (preloadPct >= 10 || e.data === 2 || e.data === 5) {
-                                preloadStatus = preloadPct >= 100 ? 'pronto' : (preloadPct > 0 ? 'carregando' : 'pronto');
+                            // Só pausa o reserva após ele já ter acumulado ao menos ~12% de buffer ou após 2.5s
+                            if (e.data === 1 && r && typeof r.pauseVideo === 'function' && preloadPct >= 12) {
+                                try {
+                                    r.mute();
+                                    r.pauseVideo();
+                                } catch (err) {}
+                            }
+                            if (preloadPct >= 99) {
+                                preloadPct = 100;
+                                preloadStatus = 'pronto';
+                            } else if (preloadPct >= 25) {
+                                preloadStatus = 'pronto';
+                            } else if (preloadPct > 0 || e.data === 3) {
+                                preloadStatus = 'carregando';
                             }
                             atualizarBadgePreloadFila();
                         }
@@ -3264,4 +3305,4 @@ index-versao-4.html
     </script>
 </body>
 </html>
-Exibindo index-versao-4.html…
+Exibindo index-versao-5.html…
