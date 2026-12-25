@@ -38,13 +38,7 @@
         #fundo-modal-cantor { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 500; }
         #modal-cantor { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 25px; border-radius: 14px; z-index: 501; box-shadow: 0 10px 30px rgba(0,0,0,0.9); width: 90%; max-width: 450px; color: #fff; border: 2px solid #00d2ff; text-align: center; box-sizing: border-box; }
         #modal-cantor h2 { color: #00d2ff; font-size: 22px; margin-top: 0; margin-bottom: 15px; }
-        #input-nome-cantor { width: 100%; padding: 14px; font-size: 18px; margin-bottom: 10px; background: #111; color: #fff; border: 2px solid #555; border-radius: 8px; box-sizing: border-box; }
-        .cantores-salvos-titulo { text-align: left; color: #aaa; font-size: 12px; font-weight: bold; margin: 2px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
-        #lista-cantores-salvos { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; max-height: 115px; overflow-y: auto; justify-content: flex-start; padding: 9px; background: #141414; border: 1px solid #333; border-radius: 8px; }
-        #lista-cantores-salvos:empty { display: none; }
-        .chip-cantor { background: #292929; border: 1px solid #454545; padding: 7px 11px; border-radius: 16px; font-size: 13px; cursor: pointer; color: #eee; }
-        .chip-cantor:active { background: #00d2ff; color: #000; border-color: #00d2ff; }
-        .cantores-salvos-vazio { color: #777; font-size: 12px; margin: 0 0 18px; }
+        #input-nome-cantor { width: 100%; padding: 14px; font-size: 18px; margin-bottom: 20px; background: #111; color: #fff; border: 2px solid #555; border-radius: 8px; box-sizing: border-box; }
         .botoes-modal-cantor { display: flex; gap: 12px; }
         .btn-confirmar { flex: 2; padding: 14px; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer;}
         .btn-cancelar { flex: 1; padding: 14px; background: #e52d27; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer;}
@@ -96,7 +90,7 @@
         <h2 style="color: #ffeb3b;">📩 Escolha sua Música</h2>
         <button class="btn-catalogo" onclick="mostrarAba('catalogo')">🗂️ Explorar Catálogo de Músicas</button>
         <p style="font-size: 16px; color: #ccc; margin-bottom: 15px;">Ou pesquise livremente no YouTube:</p>
-        <input type="text" id="campoBusca" placeholder="Ex: Evidências Chitãozinho...">
+        <input type="text" id="campoBusca" placeholder="Ex: Evidências Chitãozinho..." autocomplete="off" autocorrect="off" spellcheck="false">
         <button class="btn-busca" onclick="buscarMusica()">🔍 Buscar no YouTube</button>
         <div id="resultados"></div>
     </div>
@@ -105,7 +99,7 @@
         <h2 style="color: #00d2ff;">🗂️ Catálogo Completo</h2>
         <p style="font-size: 16px; color: #ccc; margin-bottom: 15px;">Toque na letra inicial do artista ou digite na barra abaixo:</p>
         <div id="filtro-alfabeto" class="alfabeto-container"></div>
-        <input type="text" id="buscaCatalogo" placeholder="🔎 Digite aqui o cantor ou a música..." onkeyup="filtrarCatalogo()">
+        <input type="text" id="buscaCatalogo" placeholder="🔎 Digite aqui o cantor ou a música..." onkeyup="filtrarCatalogo()" autocomplete="off" autocorrect="off" spellcheck="false">
         <div id="lista-catalogo" style="height: 400px; overflow-y: auto; text-align: left; padding-right: 5px;"><p style="text-align: center; color: #aaa; font-size: 16px;">Carregando músicas...</p></div>
     </div>
     <div class="card" id="aba-votar" style="display: none;">
@@ -143,14 +137,10 @@
     <div id="fundo-modal-cantor" onclick="fecharModalCantor()"></div>
     <div id="modal-cantor">
         <h2>🎤 Quem vai cantar?</h2>
-        <input type="text" id="input-nome-cantor" list="lista-cantores-datalist" placeholder="Digite seu nome ou dupla...">
-        <p class="cantores-salvos-titulo">Cantores usados recentemente</p>
-        <div id="lista-cantores-salvos"></div>
-        <div id="cantores-salvos-vazio" class="cantores-salvos-vazio" style="display:none;">Nenhum nome salvo ainda.</div>
+        <input type="text" id="input-nome-cantor" placeholder="Digite seu nome ou dupla..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
         <div class="botoes-modal-cantor"><button onclick="confirmarPedidoComCantor()" class="btn-confirmar">Confirmar</button><button onclick="fecharModalCantor()" class="btn-cancelar">Cancelar</button></div>
     </div>
-    <datalist id="lista-cantores-datalist"></datalist>
-    <div class="versao-app-cliente">v2.07-TESTE</div>
+    <div class="versao-app-cliente">v2.08-TESTE</div>
     <div id="notificacao">✅ Pedido enviado ao DJ!</div>
     <script>
         const firebaseConfig = {
@@ -175,70 +165,11 @@
             idsVideosBloqueados = new Set(Object.keys(bloqueios).filter(id => !!bloqueios[id]));
             try { localStorage.setItem('idsVideosBloqueados', JSON.stringify([...idsVideosBloqueados])); } catch (erro) {}
         });
-        const caminhoCantoresFirebase = 'configSistema/cantoresSalvos';
         let idCantorAtual = null;
         let votoPendente = null;
         let musicasCatalogo = [];
         let musicaPendenteYouTube = null;
-        let cantoresSalvos = JSON.parse(localStorage.getItem('cantoresSalvos')) || [];
         let canaisFavoritos = ["Muramatsu Karaoke", "Tequila Karaoke", "Versão Karaokê"];
-
-        function normalizarListaCantores(lista) {
-            const nomes = [];
-            const vistos = new Set();
-            (Array.isArray(lista) ? lista : []).forEach(nome => {
-                const limpo = String(nome || '').trim();
-                const chave = limpo.toLocaleLowerCase('pt-BR');
-                if (limpo && limpo !== 'Convidados' && !vistos.has(chave)) { vistos.add(chave); nomes.push(limpo); }
-            });
-            return nomes;
-        }
-        function aplicarListaCantores(lista) {
-            cantoresSalvos = normalizarListaCantores(lista);
-            localStorage.setItem('cantoresSalvos', JSON.stringify(cantoresSalvos));
-            atualizarDatalistCantores();
-        }
-        function atualizarListaCantoresFirebase(atualizar) {
-            return database.ref(caminhoCantoresFirebase).transaction(dado => {
-                const listaAtual = dado && Array.isArray(dado.lista) ? dado.lista : (Array.isArray(dado) ? dado : cantoresSalvos);
-                return { lista: normalizarListaCantores(atualizar(listaAtual.slice())), atualizadoEm: Date.now() };
-            });
-        }
-        function iniciarSincronizacaoCantores() {
-            database.ref(caminhoCantoresFirebase).on('value', snapshot => {
-                const dado = snapshot.val();
-                if (dado && Array.isArray(dado.lista)) aplicarListaCantores(dado.lista);
-                else if (Array.isArray(dado)) aplicarListaCantores(dado);
-                else atualizarListaCantoresFirebase(lista => lista).catch(erro => console.error('Não foi possível inicializar a lista de cantores:', erro));
-            });
-        }
-        function adicionarCantorSalvo(nome) {
-            const limpo = String(nome || '').trim();
-            if (!limpo || limpo === 'Convidados') return Promise.resolve();
-            return atualizarListaCantoresFirebase(lista => {
-                if (!lista.some(c => c.toLocaleLowerCase('pt-BR') === limpo.toLocaleLowerCase('pt-BR'))) lista.push(limpo);
-                return lista;
-            });
-        }
-        function atualizarDatalistCantores() {
-            const dl = document.getElementById('lista-cantores-datalist');
-            if (dl) {
-                dl.innerHTML = '';
-                cantoresSalvos.forEach(c => { const option = document.createElement('option'); option.value = c; dl.appendChild(option); });
-            }
-            const div = document.getElementById('lista-cantores-salvos');
-            const vazio = document.getElementById('cantores-salvos-vazio');
-            if (div) {
-                div.innerHTML = '';
-                cantoresSalvos.forEach(c => {
-                    const chip = document.createElement('button');
-                    chip.type = 'button'; chip.className = 'chip-cantor'; chip.textContent = c;
-                    chip.addEventListener('click', () => { document.getElementById('input-nome-cantor').value = c; });
-                    div.appendChild(chip);
-                });
-            }
-            if (vazio) vazio.style.display = cantoresSalvos.length ? 'none' : 'block';
-        }
 
         database.ref('configSistema/canaisFavoritos').on('value', snap => {
             if (snap.exists() && Array.isArray(snap.val())) canaisFavoritos = snap.val();
@@ -247,7 +178,6 @@
             const telaBlq = document.getElementById('tela-bloqueio-propaganda');
             if (telaBlq) telaBlq.style.display = snap.val() ? 'flex' : 'none';
         });
-        iniciarSincronizacaoCantores();
 
         function mostrarAba(aba) {
             ['menu-principal','aba-pedir','aba-votar','aba-catalogo','aba-fotos'].forEach(id => document.getElementById(id).style.display = 'none');
@@ -395,16 +325,18 @@
             } catch(err) { div.innerHTML="<p style='color:#e52d27; font-size:16px;'>Erro ao buscar.</p>"; }
         }
         function abrirModalCantor(videoId,titulo) {
-            musicaPendenteYouTube={videoId,titulo}; document.getElementById('input-nome-cantor').value='';
-            atualizarDatalistCantores(); document.getElementById('fundo-modal-cantor').style.display='block';
-            document.getElementById('modal-cantor').style.display='block'; document.getElementById('input-nome-cantor').focus();
+            musicaPendenteYouTube={videoId,titulo};
+            const input=document.getElementById('input-nome-cantor');
+            input.value='';
+            document.getElementById('fundo-modal-cantor').style.display='block';
+            document.getElementById('modal-cantor').style.display='block';
+            input.focus();
         }
         function fecharModalCantor() { musicaPendenteYouTube=null; document.getElementById('fundo-modal-cantor').style.display='none'; document.getElementById('modal-cantor').style.display='none'; }
         async function confirmarPedidoComCantor() {
             const nomeCantor=document.getElementById('input-nome-cantor').value.trim() || 'Convidados';
             if (musicaPendenteYouTube) {
                 try {
-                    await adicionarCantorSalvo(nomeCantor);
                     await database.ref('pedidos').push({videoId:musicaPendenteYouTube.videoId,titulo:musicaPendenteYouTube.titulo,cantor:nomeCantor});
                     document.getElementById('campoBusca').value=''; document.getElementById('resultados').innerHTML='';
                     fecharModalCantor(); mostrarAba('menu');
