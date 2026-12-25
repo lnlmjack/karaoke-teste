@@ -1,11 +1,11 @@
-index-versao-12.html
+index-versao-13.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 12</title>
+    <title>Painel do DJ - Karaokê | Versão 13</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-12.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 12</span>
+        <span>Versão 13</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2933,9 +2933,12 @@ index-versao-12.html
                 pararMonitorPreload();
                 atualizarVisibilidadeSlotsTV();
                 try {
-                    if (typeof player.seekTo === 'function') player.seekTo(0, true);
                     if (typeof player.unMute === 'function') player.unMute();
                     if (typeof player.setVolume === 'function') player.setVolume(100);
+                    const tempoAtual = (typeof player.getCurrentTime === 'function') ? (player.getCurrentTime() || 0) : 0;
+                    if (tempoAtual > 2 && typeof player.seekTo === 'function') {
+                        player.seekTo(0, true);
+                    }
                     if (typeof player.playVideo === 'function') player.playVideo();
                 } catch (e) {
                     console.warn('Falha ao dar play no slot pre-carregado:', e);
@@ -2951,10 +2954,13 @@ index-versao-12.html
                 setTimeout(() => {
                     try {
                         const st = (player && typeof player.getPlayerState === 'function') ? player.getPlayerState() : -1;
-                        if (st !== 1 && st !== 3 && typeof player.playVideo === 'function') {
-                            player.unMute();
-                            player.setVolume(100);
-                            player.playVideo();
+                        if (st !== 1 && st !== 3) {
+                            if (typeof player.unMute === 'function') player.unMute();
+                            if (typeof player.setVolume === 'function') player.setVolume(100);
+                            if (typeof player.loadVideoById === 'function') {
+                                player.loadVideoById({ videoId: videoIdReal, startSeconds: 0 });
+                            }
+                            if (typeof player.playVideo === 'function') player.playVideo();
                         }
                     } catch (e) {}
                 }, 1200);
@@ -3320,4 +3326,4 @@ index-versao-12.html
     </script>
 </body>
 </html>
-Exibindo index-versao-12.html…
+Exibindo index-versao-13.html…
