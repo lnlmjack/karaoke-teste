@@ -1,11 +1,11 @@
-index-versao-6.html
+index-versao-7.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 6</title>
+    <title>Painel do DJ - Karaokê | Versão 7</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-6.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 6</span>
+        <span>Versão 7</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -1928,7 +1928,7 @@ index-versao-6.html
                     <div id="proximo-overlay">
                         <p class="prox-titulo">Próximo na Fila</p>
                         <p id="prox-nome-txt" class="prox-nome">--</p>
-                        <p id="prox-buffer-txt" style="font-size:10px;color:#00d2ff;margin:4px 0 0 0;font-weight:bold;display:none;"></p>
+                        
                     </div>
 
                     <div id="cantor-overlay"></div>
@@ -2358,16 +2358,7 @@ index-versao-6.html
             const dados = primeiroItem.querySelector('.fila-dados');
             if (dados) dados.appendChild(box);
 
-            if (telaTV && !telaTV.closed) {
-                try {
-                    const elBuf = telaTV.document.getElementById('prox-buffer-txt');
-                    if (elBuf) {
-                        elBuf.style.display = 'block';
-                        elBuf.style.color = pronto ? '#00d2ff' : '#ffeb3b';
-                        elBuf.textContent = pronto ? `Buffer pronto (Slot ${slotReserva}): ${pct}%` : `Carregando buffer (Slot ${slotReserva}): ${pct}%`;
-                    }
-                } catch (e) {}
-            }
+
         }
 
 
@@ -2930,7 +2921,6 @@ index-versao-6.html
                 try {
                     if (typeof player.unMute === 'function') player.unMute();
                     if (typeof player.setVolume === 'function') player.setVolume(100);
-                    if (typeof player.seekTo === 'function') player.seekTo(0, true);
                     if (typeof player.playVideo === 'function') player.playVideo();
                 } catch (e) {
                     console.warn('Falha ao dar play no slot pre-carregado:', e);
@@ -2938,10 +2928,9 @@ index-versao-6.html
                 setTimeout(() => {
                     try {
                         const st = (player && typeof player.getPlayerState === 'function') ? player.getPlayerState() : -1;
-                        if (st !== 1 && st !== 3 && typeof player.loadVideoById === 'function') {
+                        if (st !== 1 && st !== 3 && typeof player.playVideo === 'function') {
                             player.unMute();
                             player.setVolume(100);
-                            player.loadVideoById(videoIdReal);
                             player.playVideo();
                         }
                     } catch (e) {}
@@ -3298,4 +3287,4 @@ index-versao-6.html
     </script>
 </body>
 </html>
-Exibindo index-versao-6.html…
+Exibindo index-versao-7.html…
