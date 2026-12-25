@@ -1,11 +1,11 @@
-index-versao-21.html
+index-versao-22.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 21</title>
+    <title>Painel do DJ - Karaokê | Versão 22</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-21.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 21</span>
+        <span>Versão 22</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2391,8 +2391,15 @@ index-versao-21.html
             `;
             const dados = primeiroItem.querySelector('.fila-dados');
             if (dados) dados.appendChild(box);
-
-
+            try {
+                database.ref('configSistema/statusPreload').set({
+                    videoId: proxima.videoId,
+                    slot: slotReserva,
+                    pct: pct,
+                    status: preloadStatus,
+                    ts: Date.now()
+                }).catch(() => {});
+            } catch (e) {}
         }
 
 
@@ -3496,4 +3503,4 @@ index-versao-21.html
     </script>
 </body>
 </html>
-Exibindo index-versao-21.html…
+Exibindo index-versao-22.html…
