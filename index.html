@@ -35,13 +35,6 @@
         .paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
         .painel { background: #1e1e1e; padding: 15px; border-radius: 8px; height: 450px; overflow-y: auto; overflow-x: hidden; position: relative; min-width: 0; box-sizing: border-box; }
         .item-resultado, .item-fila, .item-historico, .item-ranking { margin: 10px 0; padding: 12px; background: #333; border-radius: 5px; }
-        .item-resultado { cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px; position: relative; }
-        .item-resultado img { width: 70px; height: 50px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
-        .info-resultado { flex: 1; display: flex; flex-direction: column; }
-        .info-resultado .titulo-video { font-size: 13px; font-weight: bold; line-height: 1.2; }
-        .info-resultado .nome-canal { font-size: 11px; color: #00d2ff; margin-top: 4px; font-weight: bold; }
-        .duracao-video { display: block; margin-top: 5px; color: #ffd54f; font-size: 12px; font-weight: bold; }
-        .fila-resumo { margin: 0 0 10px; padding: 9px 10px; background: #14232c; border: 1px solid #245568; border-radius: 6px; color: #dff7ff; font-size: 13px; line-height: 1.45; }
         .item-fila { border-left: 5px solid #e52d27; display: block; min-width: 0; overflow: hidden; box-sizing: border-box; }
         .fila-dados { display: block; min-width: 0; width: 100%; }
         .fila-titulo { font-size: 15px; line-height: 1.35; font-weight: bold; overflow-wrap: anywhere; }
@@ -49,93 +42,30 @@
         .nome-cantor { color: #aaa; font-size: 12px; display: block; font-style: italic; margin-top: 5px; overflow-wrap: anywhere; }
         .botoes-acao { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; width: 100%; margin-top: 10px; }
         .btn-acao { flex: 0 0 36px; width: 36px; height: 34px; display: inline-flex; align-items: center; justify-content: center; background: #444; color: #fff; border: 1px solid #555; border-radius: 5px; cursor: pointer; font-size: 16px; padding: 0; }
-        .btn-mover-posicao { flex: 0 0 auto; width: auto; padding: 0 9px; font-size: 12px; font-weight: bold; }
+        .fila-resumo { margin: 0 0 10px; padding: 9px 10px; background: #14232c; border: 1px solid #245568; border-radius: 6px; color: #dff7ff; font-size: 13px; line-height: 1.45; }
+        .btn-limpar-painel { background: #333; color: #aaa; border: none; font-size: 11px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
         .item-historico { border-left: 5px solid #28a745; color: #888; font-size: 14px; background: #222; }
         .item-ranking { display: block; border-left: 5px solid #ffeb3b; background: #222; font-size: 14px; cursor: pointer; }
-        .ranking-cartao-cabecalho { display: flex; justify-content: space-between; gap: 12px; }
-        .ranking-cartao-dados { flex: 1; min-width: 0; }
-        .ranking-titulo { display: block; color: #fff; font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
-        .ranking-cantor { display: block; margin-top: 5px; color: #c5c5c5; font-size: 12px; overflow-wrap: anywhere; }
-        .pontuacao { min-width: 58px; padding: 5px 8px; border: 1px solid rgba(255,235,59,.35); border-radius: 8px; color: #ffeb3b; background: #171717; font-size: 24px; font-weight: 900; text-align: center; }
-        .pontuacao small { display: block; margin-bottom: 3px; color: #aaa; font-size: 9px; text-transform: uppercase; }
-        .ranking-votos { margin-top: 12px; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #111; font-size: 12px; text-align: center; }
-        .item-tocando-agora { display: block; margin: 10px 0; padding: 12px; border-left: 5px solid #00d2ff; border-radius: 6px; background: #1a2634; }
-        .ranking-agora-label { display: block; margin-bottom: 4px; color: #00d2ff; font-size: 10px; font-weight: 800; text-transform: uppercase; }
-        .ranking-controles { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); }
-        #contador-votos { background: #e52d27; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px; cursor: pointer; display: inline-block; }
-        #modal-votos, #modal-manual-conteudo, #modal-config, #modal-cantor, #modal-central-fotos, #modal-visualizar { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 25px; border-radius: 12px; z-index: 501; width: 90%; max-width: 650px; max-height: 85vh; overflow-y: auto; color: #fff; border: 2px solid #ffc107; }
-        #fundo-modal, #fundo-modal-manual, #fundo-modal-config, #fundo-modal-cantor, #fundo-modal-central-fotos, #fundo-modal-visualizar { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; }
-        .btn-limpar-painel { background: #333; color: #aaa; border: none; font-size: 11px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
-        .versao-app { position: fixed; bottom: 4px; right: 8px; font-size: 12px; color: #fff; opacity: 0.4; z-index: 200005; }
-        .preload-box { margin-top: 7px; padding: 6px 8px; border-radius: 6px; background: #10242e; border: 1px solid #245568; }
-        .preload-topo { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; color: #00d2ff; margin-bottom: 5px; }
-        .preload-trilha { width: 100%; height: 8px; background: #0a141a; border-radius: 999px; overflow: hidden; }
-        .preload-barra { height: 100%; width: 0%; background: linear-gradient(90deg, #ffeb3b, #00d2ff); }
+        #contador-votos { background: #e52d27; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px; cursor: pointer; display: inline-block; margin-bottom: 8px; }
+        .versao-app { position: fixed; bottom: 4px; right: 8px; font-size: 12px; color: #fff; opacity: 0.35; z-index: 200005; }
     </style>
 </head>
 <body>
-    <div id="fundo-modal-config" onclick="fecharModalConfig()"></div>
-    <div id="modal-config">
-        <h2>⚙️ Configurações do Sistema</h2>
-        <div class="form-novo-canal">
-            <strong>Tempo de Pausa entre Músicas (Segundos):</strong>
-            <input type="number" id="input-tempo-pausa" min="0" max="60" value="5">
-            <button onclick="salvarTempoPausa()">Salvar Tempo</button>
-        </div>
-        <div class="form-novo-canal">
-            <strong>⏰ Horário limite:</strong>
-            <input type="checkbox" id="chk-bloqueio-horario" onchange="salvarAtivacaoHorario(this.checked)">
-            <input type="time" id="input-horario-limite" value="22:00">
-            <button onclick="salvarHorarioLimite()">Salvar horário limite</button>
-            <p id="status-horario-limite"></p>
-        </div>
-        <div class="form-novo-canal">
-            <input type="checkbox" id="chk-sistema-nota" onchange="salvarSistemaNota(this.checked)">
-        </div>
-        <button onclick="fecharModalConfig()">Fechar</button>
-    </div>
-
-    <div id="fundo-modal" onclick="fecharDetalhesVotos()"></div>
-    <div id="modal-votos"><div id="detalhes-votos"></div><button onclick="fecharDetalhesVotos()">Fechar</button></div>
-
-    <div id="fundo-modal-cantor" onclick="fecharModalCantor()"></div>
-    <div id="modal-cantor">
-        <h2>🎤 Quem vai cantar?</h2>
-        <input type="text" id="input-nome-cantor" placeholder="Digite o nome...">
-        <div id="lista-cantores-salvos"></div>
-        <button onclick="confirmarCantor(false)">Adicionar ao Final</button>
-        <button onclick="confirmarCantor(true)">Colocar no Topo</button>
-        <button onclick="fecharModalCantor()">Cancelar</button>
-    </div>
-
     <div class="container">
         <div class="topo-header">
-            <h1>🎛️ Painel de Controle - Karaokê <span id="info-operador">👤 Operador: LEONARD</span></h1>
+            <h1 style="margin:0;padding:0;">🎛️ Painel de Controle - Karaokê <span id="info-operador" style="font-size:14px;color:#00d2ff;font-weight:normal;margin-left:15px;background:#222;padding:4px 10px;border-radius:6px;border:1px solid #444;">👤 Operador: LEONARD</span></h1>
             <div class="topo-botoes-acao">
                 <button id="btn-toggle-bloqueio" class="btn-topo-acao" onclick="toggleBloqueioSistema()">🔓 Sistema Liberado</button>
-                <button id="btn-central-fotos" class="btn-topo-acao" onclick="abrirCentralFotos()">📸 Gerenciar Fotos</button>
                 <button id="btn-reset-tudo" class="btn-topo-acao" onclick="resetarTudo()">⚠️ Resetar Tudo</button>
-                <button id="btn-config" class="btn-topo-acao" onclick="abrirModalConfig()">⚙️ Configurações</button>
-                <button id="btn-sair" class="btn-topo-acao" onclick="fazerLogout()">🚪 Sair</button>
-                <button id="btn-manual" class="btn-topo-acao" onclick="abrirManual()">📖 Manual</button>
             </div>
         </div>
 
         <div class="area-botoes-topo">
-            <button id="botaoTV" class="btn-topo btn-tv" onclick="iniciarSistema()">🚀 1. INICIAR SISTEMA E TV</button>
+            <button id="botaoTV" class="btn-topo btn-tv" onclick="abrirTV()">🚀 1. INICIAR SISTEMA E TV</button>
             <button id="botaoMic" class="btn-topo btn-mic" onclick="toggleMicrofone()">🎙️</button>
         </div>
 
         <div class="canais-preferidos" id="container-chips-canais"></div>
-
-        <div class="barra-reacoes-dj">
-            <span class="barra-reacoes-titulo">🎉 Efeitos na TV:</span>
-            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('aplausos', this)">👏 Aplausos</button>
-            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('fogo', this)">🔥 Foguinho</button>
-            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('coracao', this)">❤️ Coração</button>
-            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('festa', this)">🎉 Festa</button>
-            <button type="button" class="btn-reacao-dj" onclick="dispararReacaoTV('risada', this)">😂 Risada</button>
-        </div>
 
         <div class="area-busca">
             <input type="text" id="campoBusca" placeholder="Cole o link do YouTube ou busque o nome...">
@@ -143,31 +73,50 @@
         </div>
 
         <div class="paineis">
-            <div class="painel"><h3>Busca do DJ:</h3><div id="resultados"></div></div>
+            <div class="painel"><h3 style="margin-top:0;color:#e52d27;">Busca do DJ:</h3><div id="resultados"></div></div>
+
             <div class="painel" style="border:1px solid #00d2ff;">
-                <h3>📩 Pedidos <label><input type="checkbox" id="chkAutoAprovar" onchange="toggleAutoAprovar()"> Auto-Aprovar</label></h3>
+                <h3 style="margin-top:0;color:#00d2ff;display:flex;justify-content:space-between;align-items:center;">
+                    📩 Pedidos
+                    <label style="font-size:12px;color:#fff;font-weight:normal;cursor:pointer;background:#333;padding:4px 8px;border-radius:4px;">
+                        <input type="checkbox" id="chkAutoAprovar" onchange="toggleAutoAprovar()"> Auto-Aprovar
+                    </label>
+                </h3>
                 <div id="pedidos-lista"></div>
             </div>
+
             <div class="painel">
-                <h3>Fila: <button class="btn-limpar-painel" onclick="restaurarBackup()">🔙 Restaurar</button> <button class="btn-limpar-painel" onclick="limparFila()">🗑️ Limpar</button></h3>
+                <h3 style="margin-top:0;color:#fff;display:flex;justify-content:space-between;align-items:center;">
+                    Fila:
+                    <div>
+                        <button class="btn-limpar-painel" style="background:#007bff;color:#fff;margin-right:5px;" onclick="restaurarBackup()">🔙 Restaurar</button>
+                        <button class="btn-limpar-painel" onclick="limparFila()">🗑️ Limpar</button>
+                    </div>
+                </h3>
                 <div id="resumo-fila" class="fila-resumo"></div>
                 <div id="fila"></div>
             </div>
+
             <div class="painel">
-                <h3>🏆 Ranking e Execução: <button class="btn-limpar-painel" onclick="limparRanking()">🗑️ Limpar Ranking</button></h3>
-                <div id="contador-votos" onclick="abrirDetalhesVotos()">📊 0 votos ao vivo</div>
+                <h3 style="margin-top:0;color:#ffeb3b;display:flex;justify-content:space-between;align-items:center;">
+                    <span>🏆 Ranking e Execução:</span>
+                    <button class="btn-limpar-painel" onclick="limparRanking()">🗑️ Limpar Ranking</button>
+                </h3>
+                <div id="contador-votos">📊 0 votos ao vivo</div>
                 <div id="ranking"></div>
             </div>
+
             <div class="painel">
-                <h3>Histórico: <button class="btn-limpar-painel" onclick="limparHistorico()">🗑️ Limpar Histórico</button></h3>
+                <h3 style="margin-top:0;color:#28a745;display:flex;justify-content:space-between;align-items:center;">
+                    Histórico:
+                    <button class="btn-limpar-painel" onclick="limparHistorico()">🗑️ Limpar Histórico</button>
+                </h3>
                 <div id="historico"></div>
             </div>
         </div>
     </div>
 
-    <div class="versao-app"><span id="display-nota-forcada" style="display:none;"></span><span>Versão 23</span></div>
-    <audio id="audio-tambores" src="tambores.mp3" preload="auto"></audio>
-
+    <div class="versao-app">Versão 23</div>
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
@@ -180,7 +129,6 @@
         };
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
-        const API_KEY = 'AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4';
 
         function lerJsonLocal(chave, padrao) {
             try { const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; }
@@ -200,35 +148,11 @@
             }));
         }
         function novaMusicaNaFila(m) { return { ...m, filaId: m.filaId || criarIdFila() }; }
-        function chaveMusicaFila(item) {
-            return [item.videoId || '', item.titulo || '', item.cantor || '']
-                .map(p => String(p).trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR'))
-                .join('\u001f');
-        }
-        function mesclarFilasPreservandoItens(...fontes) {
-            const listas = fontes.map(f => normalizarFila(f));
-            const maxOcorrencias = new Map();
-            listas.forEach(lista => {
-                const c = new Map();
-                lista.forEach(i => c.set(chaveMusicaFila(i), (c.get(chaveMusicaFila(i)) || 0) + 1));
-                c.forEach((tot, k) => maxOcorrencias.set(k, Math.max(maxOcorrencias.get(k) || 0, tot)));
-            });
-            const res = [], ids = new Set(), cont = new Map();
-            listas.forEach(lista => lista.forEach(item => {
-                const k = chaveMusicaFila(item);
-                const alvo = maxOcorrencias.get(k) || 0;
-                const ja = cont.get(k) || 0;
-                if (ids.has(item.filaId) || ja >= alvo) return;
-                ids.add(item.filaId); cont.set(k, ja + 1); res.push(item);
-            }));
-            return res;
-        }
-        function persistirFilaLocal() {
-            const estado = JSON.stringify(filaDeReproducao);
-            try { localStorage.setItem('filaDeReproducao', estado); localStorage.setItem('backupFilaLocal', estado); return true; } catch (e) { return false; }
+        function escaparTextoFila(v) {
+            return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
         }
 
-        // Declarados ANTES de qualquer listener do Firebase para evitar ReferenceError
+        // Estado inicial declarado ANTES dos listeners
         let filaDeReproducao = normalizarFila(lerJsonLocal('filaDeReproducao', []));
         let historicoDeReproducao = lerJsonLocal('historicoDeReproducao', []);
         let ranking = lerJsonLocal('ranking', []);
@@ -237,50 +161,34 @@
         let musicaAtual = null;
         let telaTV = null;
         let monitorTV = null;
-        let player = null;
-        let tempoPausaSegundos = parseInt(localStorage.getItem('tempoPausaSegundos')) || 5;
-        let horarioLimiteVotacao = localStorage.getItem('horarioLimiteVotacao') || '22:00';
-        let bloqueioHorarioAtivo = localStorage.getItem('bloqueioHorarioAtivo') !== 'false';
-        let sistemaNotaAtivo = localStorage.getItem('sistemaNotaAtivo') !== 'false';
-        let notaForcadaPeloDJ = null;
-        let contagemVotos = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 };
-        let totalVotosPublico = 0;
 
-        function escaparTextoFila(v) {
-            return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-        }
-        function formatarDuracao(seg) {
-            const s = Number(seg);
-            if (!Number.isFinite(s) || s <= 0) return 'Duração não obtida';
-            const t = Math.floor(s), m = Math.floor(t / 60), r = t % 60;
-            return `${m}:${String(r).padStart(2,'0')}`;
-        }
-        function duracaoMuitoCurta(seg) {
-            const s = Number(seg);
-            return Number.isFinite(s) && s > 0 && s < 120;
+        function persistirFila() {
+            const s = JSON.stringify(filaDeReproducao);
+            try { localStorage.setItem('filaDeReproducao', s); localStorage.setItem('backupFilaLocal', s); } catch (e) {}
+            database.ref('backupFila').set(filaDeReproducao).catch(() => {});
         }
         function atualizarResumoFila() {
             const el = document.getElementById('resumo-fila');
             if (!el) return;
             const total = filaDeReproducao.length;
-            const soma = filaDeReproducao.reduce((a, m) => a + (Number(m.duracaoSegundos) > 0 ? Number(m.duracaoSegundos) : 0), 0);
-            el.innerHTML = `<strong>${total}</strong> ${total === 1 ? 'música' : 'músicas'} na fila · <strong>${formatarDuracao(soma)}</strong>`;
+            const soma = filaDeReproducao.reduce((acc, m) => acc + (Number(m.duracaoSegundos) > 0 ? Number(m.duracaoSegundos) : 0), 0);
+            const min = Math.floor(soma / 60), seg = Math.floor(soma % 60);
+            el.innerHTML = `<strong>${total}</strong> ${total === 1 ? 'música' : 'músicas'} na fila · <strong>${min}:${String(seg).padStart(2,'0')}</strong>`;
         }
-        function atualizarTelaFila(ignorarBackup = false) {
+        function atualizarTelaFila() {
             filaDeReproducao = normalizarFila(filaDeReproducao);
-            persistirFilaLocal();
-            if (!ignorarBackup) database.ref('backupFila').set(filaDeReproducao).catch(() => {});
-            const divFila = document.getElementById('fila');
-            if (!divFila) return;
-            divFila.innerHTML = filaDeReproducao.map((item, i) => `
+            persistirFila();
+            const div = document.getElementById('fila');
+            if (!div) return;
+            div.innerHTML = filaDeReproducao.map((item, i) => `
                 <div class="item-fila">
                     <div class="fila-dados">
                         <div class="fila-titulo">${i+1}º — ${escaparTextoFila(item.titulo)}</div>
                         <span class="nome-cantor">🎤 Voz: ${escaparTextoFila(item.cantor)}</span>
                     </div>
                     <div class="botoes-acao">
-                        <button class="btn-acao" onclick="tocarMusicaEspecifica(${i})">▶️</button>
-                        <button class="btn-acao" onclick="removerMusica(${i})">❌</button>
+                        <button class="btn-acao" onclick="tocarMusicaEspecifica(${i})" title="Tocar">▶️</button>
+                        <button class="btn-acao" onclick="removerMusica(${i})" title="Remover">❌</button>
                     </div>
                 </div>
             `).join('');
@@ -289,7 +197,8 @@
         function atualizarTelaHistorico() {
             localStorage.setItem('historicoDeReproducao', JSON.stringify(historicoDeReproducao));
             const div = document.getElementById('historico');
-            if (div) div.innerHTML = historicoDeReproducao.slice().reverse().map(i => `<div class="item-historico">✔️ ${escaparTextoFila(i.titulo)} — ${escaparTextoFila(i.cantor)}</div>`).join('');
+            if (!div) return;
+            div.innerHTML = historicoDeReproducao.slice().reverse().map(i => `<div class="item-historico">✔️ ${escaparTextoFila(i.titulo)} <span class="nome-cantor">🎤 Voz: ${escaparTextoFila(i.cantor)}</span></div>`).join('');
         }
         function atualizarTelaRanking() {
             localStorage.setItem('ranking', JSON.stringify(ranking));
@@ -297,54 +206,50 @@
             if (!div) return;
             div.innerHTML = [...ranking].sort((a,b) => b.nota - a.nota).map((item, i) => `<div class="item-ranking">${i+1}º — ${escaparTextoFila(item.titulo)} (${item.nota})</div>`).join('');
         }
-        function salvarCantorAutomaticamente(nome) {
-            if (!nome || nome === 'Convidados') return;
-            database.ref('configSistema/cantoresSalvos').transaction(d => {
-                const lista = (d && Array.isArray(d.lista)) ? d.lista : [];
-                if (!lista.includes(nome)) lista.push(nome);
-                return { lista, atualizadoEm: Date.now() };
-            }).catch(() => {});
-        }
-        function registrarNoPopUpPermanente(m) {
-            const hist = lerJsonLocal('historicoPopUpPermanente', []);
-            if (!hist.some(x => x.videoId === m.videoId && x.cantor === m.cantor)) {
-                hist.push({ videoId: m.videoId, titulo: m.titulo, cantor: m.cantor, timestamp: Date.now() });
-                localStorage.setItem('historicoPopUpPermanente', JSON.stringify(hist));
-            }
-        }
 
-        function aplicarAutoAprovar(ativo, moverPendentes = false) {
-            autoAprovar = !!ativo;
-            const chk = document.getElementById('chkAutoAprovar');
-            if (chk) chk.checked = autoAprovar;
-            if (moverPendentes && autoAprovar && pedidosPendentes.length > 0) {
-                pedidosPendentes.forEach(p => {
-                    filaDeReproducao.push(novaMusicaNaFila({ videoId: p.videoId, titulo: p.titulo, cantor: p.cantor }));
-                    registrarNoPopUpPermanente(p);
-                    salvarCantorAutomaticamente(p.cantor);
-                    database.ref('pedidos').child(p.key).remove().catch(() => {});
-                });
-                atualizarTelaFila();
-            }
+        function moverPedidosParaFila() {
+            if (!pedidosPendentes.length) return;
+            let alterou = false;
+            pedidosPendentes.slice().forEach(p => {
+                if (!p || (!p.titulo && !p.videoId)) return;
+                filaDeReproducao.push(novaMusicaNaFila({
+                    videoId: p.videoId || '',
+                    titulo: p.titulo || 'Música sem título',
+                    cantor: p.cantor || 'Convidados',
+                    duracaoSegundos: p.duracaoSegundos || null
+                }));
+                database.ref('pedidos').child(p.key).remove().catch(() => {});
+                alterou = true;
+            });
+            if (alterou) atualizarTelaFila();
         }
 
         function toggleAutoAprovar() {
             const chk = document.getElementById('chkAutoAprovar');
-            const novo = !!(chk && chk.checked);
-            database.ref('configSistema/autoAprovar').set(novo).catch(() => {});
-            aplicarAutoAprovar(novo, true);
+            autoAprovar = !!(chk && chk.checked);
+            database.ref('configSistema/autoAprovar').set(autoAprovar).catch(() => {});
+            if (autoAprovar) moverPedidosParaFila();
         }
 
         database.ref('configSistema/autoAprovar').on('value', snap => {
             if (!snap.exists()) return;
-            aplicarAutoAprovar(!!snap.val(), true);
+            autoAprovar = !!snap.val();
+            const chk = document.getElementById('chkAutoAprovar');
+            if (chk) chk.checked = autoAprovar;
+            if (autoAprovar) moverPedidosParaFila();
         });
 
         database.ref('pedidos').on('value', snapshot => {
-            pedidosPendentes = [];
-            snapshot.forEach(ch => pedidosPendentes.push({ key: ch.key, ...ch.val() }));
+            const lista = [];
+            snapshot.forEach(ch => {
+                const val = ch.val();
+                if (val && typeof val === 'object') {
+                    lista.push({ key: ch.key, ...val });
+                }
+            });
+            pedidosPendentes = lista;
             if (autoAprovar && pedidosPendentes.length > 0) {
-                aplicarAutoAprovar(true, true);
+                moverPedidosParaFila();
             } else {
                 renderizarPedidos();
             }
@@ -353,13 +258,16 @@
         function renderizarPedidos() {
             const div = document.getElementById('pedidos-lista');
             if (!div) return;
-            if (!pedidosPendentes.length) { div.innerHTML = "<p style='color:#aaa;'>Nenhum pedido no momento.</p>"; return; }
+            if (!pedidosPendentes.length) {
+                div.innerHTML = "<p style='color:#aaa;font-size:13px;text-align:center;'>Nenhum pedido no momento.</p>";
+                return;
+            }
             div.innerHTML = pedidosPendentes.map((p, idx) => `
-                <div class="item-fila">
-                    <span class="titulo-musica">🎵 ${escaparTextoFila(p.titulo)} <span class="nome-cantor">🎤 ${escaparTextoFila(p.cantor)}</span></span>
+                <div class="item-fila" style="border-left-color:#00d2ff;">
+                    <span class="titulo-musica">🎵 ${escaparTextoFila(p.titulo || 'Música sem título')} <span class="nome-cantor">🎤 Voz: ${escaparTextoFila(p.cantor || 'Convidados')}</span></span>
                     <div class="botoes-acao">
-                        <button class="btn-acao" onclick="aprovarPedido(${idx})">✅</button>
-                        <button class="btn-acao" onclick="rejeitarPedido('${p.key}')">❌</button>
+                        <button class="btn-acao" onclick="aprovarPedido(${idx})" title="Aceitar">✅</button>
+                        <button class="btn-acao" onclick="rejeitarPedido('${p.key}')" title="Recusar">❌</button>
                     </div>
                 </div>
             `).join('');
@@ -367,9 +275,12 @@
         function aprovarPedido(idx) {
             const p = pedidosPendentes[idx];
             if (!p) return;
-            filaDeReproducao.push(novaMusicaNaFila({ videoId: p.videoId, titulo: p.titulo, cantor: p.cantor }));
-            registrarNoPopUpPermanente(p);
-            salvarCantorAutomaticamente(p.cantor);
+            filaDeReproducao.push(novaMusicaNaFila({
+                videoId: p.videoId || '',
+                titulo: p.titulo || 'Música sem título',
+                cantor: p.cantor || 'Convidados',
+                duracaoSegundos: p.duracaoSegundos || null
+            }));
             atualizarTelaFila();
             database.ref('pedidos').child(p.key).remove().catch(() => {});
         }
@@ -387,14 +298,9 @@
             monitorTV = setInterval(() => {
                 const aberta = !!(telaTV && !telaTV.closed);
                 database.ref('configSistema/tvAtiva').set({ ativa: aberta, ts: Date.now() }).catch(() => {});
-                if (!aberta) {
-                    clearInterval(monitorTV);
-                    const bTv = document.getElementById('botaoTV');
-                    if (bTv) { bTv.innerHTML = "📺 TELA FECHADA! REABRIR"; bTv.style.background = "#e52d27"; }
-                }
+                if (!aberta) clearInterval(monitorTV);
             }, 2500);
         }
-        function iniciarSistema() { abrirTV(); }
         function tocarMusicaEspecifica(i) {
             if (!telaTV || telaTV.closed) return alert("⚠️ TV fechada!");
             const m = filaDeReproducao.splice(i, 1)[0];
@@ -402,19 +308,21 @@
             musicaAtual = m;
             historicoDeReproducao.push(m);
             database.ref('statusAtual').set({ cantor: m.cantor, titulo: m.titulo, id: Date.now() }).catch(() => {});
-            atualizarTelaFila(); atualizarTelaHistorico(); atualizarTelaRanking();
+            atualizarTelaFila(); atualizarTelaHistorico();
         }
         function removerMusica(i) { filaDeReproducao.splice(i, 1); atualizarTelaFila(); }
-        function limparFila() { if (confirm("Esvaziar Fila?")) { filaDeReproducao = []; atualizarTelaFila(false); } }
+        function limparFila() { if (confirm("Esvaziar Fila?")) { filaDeReproducao = []; atualizarTelaFila(); } }
         function limparRanking() { if (confirm("Zerar Ranking?")) { ranking = []; atualizarTelaRanking(); } }
         function limparHistorico() { if (confirm("Apagar Histórico?")) { historicoDeReproducao = []; atualizarTelaHistorico(); } }
-        function resetarTudo() { if (confirm("⚠️ Resetar tudo?")) { filaDeReproducao = []; ranking = []; historicoDeReproducao = []; atualizarTelaFila(false); atualizarTelaRanking(); atualizarTelaHistorico(); } }
+        function resetarTudo() { if (confirm("⚠️ Resetar tudo?")) { filaDeReproducao = []; ranking = []; historicoDeReproducao = []; atualizarTelaFila(); atualizarTelaRanking(); atualizarTelaHistorico(); } }
         function restaurarBackup() {
             database.ref('backupFila').once('value').then(snap => {
                 const nuvem = Array.isArray(snap.val()) ? snap.val() : [];
-                filaDeReproducao = mesclarFilasPreservandoItens(filaDeReproducao, nuvem);
-                atualizarTelaFila(false);
+                if (nuvem.length) { filaDeReproducao = normalizarFila(nuvem); atualizarTelaFila(); }
             }).catch(() => {});
+        }
+        function toggleBloqueioSistema() {
+            database.ref('configSistema/bloqueado').once('value').then(s => database.ref('configSistema/bloqueado').set(!s.val())).catch(() => {});
         }
 
         let inicializacaoComandosDJ = false;
@@ -424,8 +332,11 @@
             const key = snapshot.key;
             if (!cmd || !cmd.acao) return;
             if (cmd.acao === 'salvar_auto_aprovar') {
-                database.ref('configSistema/autoAprovar').set(!!cmd.ativo).catch(() => {});
-                aplicarAutoAprovar(!!cmd.ativo, true);
+                autoAprovar = !!cmd.ativo;
+                database.ref('configSistema/autoAprovar').set(autoAprovar).catch(() => {});
+                const chk = document.getElementById('chkAutoAprovar');
+                if (chk) chk.checked = autoAprovar;
+                if (autoAprovar) moverPedidosParaFila();
             } else if (cmd.acao === 'aprovar_pedido' && cmd.key) {
                 const idx = pedidosPendentes.findIndex(p => p.key === cmd.key);
                 if (idx !== -1) aprovarPedido(idx);
@@ -434,7 +345,7 @@
             } else if (cmd.acao === 'tocar_indice' && Number.isInteger(cmd.indice)) {
                 tocarMusicaEspecifica(cmd.indice);
             } else if (cmd.acao === 'limpar_fila') {
-                filaDeReproducao = []; atualizarTelaFila(false);
+                filaDeReproducao = []; atualizarTelaFila();
             }
             database.ref('comandosDJ').child(key).remove().catch(() => {});
         });
@@ -442,10 +353,10 @@
 
         database.ref('backupFila').once('value').then(snap => {
             const nuvem = Array.isArray(snap.val()) ? snap.val() : [];
-            if (nuvem.length) { filaDeReproducao = mesclarFilasPreservandoItens(filaDeReproducao, nuvem); atualizarTelaFila(false); }
+            if (nuvem.length && !filaDeReproducao.length) { filaDeReproducao = normalizarFila(nuvem); atualizarTelaFila(); }
         }).catch(() => {});
 
-        atualizarTelaFila(true); atualizarTelaHistorico(); atualizarTelaRanking();
+        atualizarTelaFila(); atualizarTelaHistorico(); atualizarTelaRanking();
     </script>
 </body>
 </html>
