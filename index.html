@@ -1,11 +1,9 @@
-index-v2.51-completo.html
-100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.51</title>
+    <title>Painel do DJ - Karaokê | v2.52</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -336,7 +334,7 @@ index-v2.51-completo.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.51</span>
+        <span>v2.52</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -498,6 +496,9 @@ index-v2.51-completo.html
         let playerPreload = null;
         let statusPreloadAtual = { videoId: '', status: 'vazio', pct: 0, slot: 'B' };
         let timerPreloadMonitor = null;
+        let timerAquecimentoPreload = null;
+        let ultimoPctPreloadPublicado = -1;
+        let ultimoVideoPreloadIniciado = '';
         let transicaoFilaTimer = null;
         let timerNota = null;
         let timerRoletaNota = null;
@@ -546,37 +547,53 @@ index-v2.51-completo.html
         }
         function pararMonitorPreload() {
             if (timerPreloadMonitor) { clearInterval(timerPreloadMonitor); timerPreloadMonitor = null; }
+            if (timerAquecimentoPreload) { clearTimeout(timerAquecimentoPreload); timerAquecimentoPreload = null; }
         }
         function iniciarPreloadProximaMusica() {
             pararMonitorPreload();
             if (!filaDeReproducao.length) {
+                ultimoVideoPreloadIniciado = '';
+                ultimoPctPreloadPublicado = -1;
                 publicarStatusPreload({ videoId: '', status: 'vazio', pct: 0, slot: 'B' });
                 return;
             }
             const prox = filaDeReproducao[0];
-            if (!prox || !/^[A-Za-z0-9_-]{11}$/.test(prox.videoId || '')) {
+            const vid = String(prox.videoId || '');
+            if (!/^[A-Za-z0-9_-]{11}$/.test(vid)) {
                 publicarStatusPreload({ videoId: '', status: 'vazio', pct: 0, slot: 'B' });
                 return;
             }
-            if (!playerPreload || typeof playerPreload.loadVideoById !== 'function') {
-                publicarStatusPreload({ videoId: prox.videoId, status: 'aguardando_tv', pct: 0, slot: 'B' });
+            if (!playerPreload || typeof playerPreload.cueVideoById !== 'function') {
+                publicarStatusPreload({ videoId: vid, status: 'aguardando_tv', pct: 0, slot: 'B' });
                 return;
             }
-            if (statusPreloadAtual.videoId === prox.videoId && statusPreloadAtual.status === 'pronto') {
+            if (statusPreloadAtual.videoId === vid && statusPreloadAtual.status === 'pronto') {
                 atualizarBarraPreloadFila();
                 return;
             }
-            publicarStatusPreload({ videoId: prox.videoId, status: 'carregando', pct: 0, slot: 'B' });
-            try {
-                playerPreload.mute();
-                playerPreload.loadVideoById({ videoId: prox.videoId, startSeconds: 0 });
-                setTimeout(() => {
-                    try { if (playerPreload && typeof playerPreload.pauseVideo === 'function') playerPreload.pauseVideo(); } catch (e) {}
-                }, 400);
-            } catch (e) {
-                publicarStatusPreload({ videoId: prox.videoId, status: 'vazio', pct: 0, slot: 'B' });
-                return;
+            if (ultimoVideoPreloadIniciado !== vid) {
+                ultimoVideoPreloadIniciado = vid;
+                ultimoPctPreloadPublicado = -1;
+                publicarStatusPreload({ videoId: vid, status: 'carregando', pct: 0, slot: 'B' });
+                try {
+                    playerPreload.mute();
+                    playerPreload.cueVideoById({ videoId: vid, startSeconds: 0 });
+                } catch (e) {}
+                timerAquecimentoPreload = setTimeout(() => {
+                    try {
+                        if (!playerPreload || typeof playerPreload.getVideoLoadedFraction !== 'function') return;
+                        if ((Number(playerPreload.getVideoLoadedFraction()) || 0) < 0.05 && typeof playerPreload.playVideo === 'function') {
+                            playerPreload.mute();
+                            playerPreload.playVideo();
+                            timerAquecimentoPreload = setTimeout(() => {
+                                try { if (playerPreload && typeof playerPreload.pauseVideo === 'function') playerPreload.pauseVideo(); } catch (err) {}
+                            }, 1800);
+                        }
+                    } catch (err) {}
+                }, 2500);
             }
+            let ciclosSemAvanco = 0;
+            let ultimaFrac = -1;
             timerPreloadMonitor = setInterval(() => {
                 if (!playerPreload || typeof playerPreload.getVideoLoadedFraction !== 'function') {
                     pararMonitorPreload();
@@ -584,15 +601,21 @@ index-v2.51-completo.html
                 }
                 const frac = Number(playerPreload.getVideoLoadedFraction()) || 0;
                 const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
-                const pronto = pct >= 15; // YouTube já liberou buffer inicial real para tocar sem engasgar
-                publicarStatusPreload({
-                    videoId: prox.videoId,
-                    status: pronto ? 'pronto' : 'carregando',
-                    pct,
-                    slot: 'B'
-                });
-                if (pct >= 100) pararMonitorPreload();
-            }, 600);
+                const pronto = pct >= 15;
+                if (pct !== ultimoPctPreloadPublicado || (pronto && statusPreloadAtual.status !== 'pronto')) {
+                    ultimoPctPreloadPublicado = pct;
+                    publicarStatusPreload({
+                        videoId: vid,
+                        status: pronto ? 'pronto' : 'carregando',
+                        pct,
+                        slot: 'B'
+                    });
+                }
+                if (Math.abs(frac - ultimaFrac) < 0.005) ciclosSemAvanco++;
+                else ciclosSemAvanco = 0;
+                ultimaFrac = frac;
+                if (pct >= 100 || ciclosSemAvanco >= 25) pararMonitorPreload();
+            }, 800);
         }
 
         // ============================================================
@@ -942,7 +965,7 @@ index-v2.51-completo.html
                 <style>
                     body { margin: 0; background: #000; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 100vh; color: white; font-family: Arial; }
                     #player { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
-                    #player-preload { width: 1px; height: 1px; position: fixed; left: -9999px; top: -9999px; opacity: 0; pointer-events: none; }
+                    #player-preload { width: 320px; height: 180px; position: fixed; right: 16px; bottom: 16px; z-index: 2; opacity: 0.01; pointer-events: none; }
                     #logo-bar { position: absolute !important; top: 0 !important; left: 0 !important; z-index: 25; pointer-events: none; display: flex; align-items: flex-start; }
                     #logo-bar img { height: 140px !important; width: auto !important; display: block; }
                     #logo-bar span { font-size: 34px; font-weight: 900; color: #fff; text-shadow: 3px 3px 10px #000; display: block; margin-top: 15px; margin-left: 15px; white-space: nowrap; }
@@ -1300,6 +1323,11 @@ index-v2.51-completo.html
             if (musicaFalhaPendente) return;
             if (filaDeReproducao.length > 0) {
                 const prox = filaDeReproducao.shift();
+                if (statusPreloadAtual.videoId === prox.videoId) {
+                    ultimoVideoPreloadIniciado = '';
+                    ultimoPctPreloadPublicado = -1;
+                    publicarStatusPreload({ videoId: '', status: 'vazio', pct: 0, slot: 'B' });
+                }
                 salvarFaixaEmReproducao(prox); persistirFilaLocal(); atualizarTelaFila(); iniciarMusica(prox);
             } else {
                 musicaAtual = null; atualizarTelaRanking();
@@ -1454,4 +1482,4 @@ index-v2.51-completo.html
     </script>
 </body>
 </html>
-Exibindo index-v2.51-completo.html…
+Exibindo index-v2.52-completo.html…
