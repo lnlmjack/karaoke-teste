@@ -1,11 +1,11 @@
-index-versao-13.html
+index-versao-14.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 13</title>
+    <title>Painel do DJ - Karaokê | Versão 14</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-13.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 13</span>
+        <span>Versão 14</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -3322,8 +3322,84 @@ index-versao-13.html
             divRank.innerHTML = htmlTocando + htmlRanking;
         }
 
+
+        // ===== CONTROLE REMOTO PELO CELULAR (comandosDJ) =====
+        let inicializacaoComandosDJ = false;
+        database.ref('comandosDJ').on('child_added', snapshot => {
+            if (!inicializacaoComandosDJ) return;
+            const cmd = snapshot.val();
+            const key = snapshot.key;
+            if (!cmd || !cmd.acao) return;
+
+            try {
+                if (cmd.acao === 'pausar') {
+                    pausarMusicaAtual();
+                } else if (cmd.acao === 'retroceder') {
+                    retrocederMusicaAtual();
+                } else if (cmd.acao === 'finalizar') {
+                    finalizarMusicaAgora();
+                } else if (cmd.acao === 'proxima') {
+                    tocarProxima(false);
+                } else if (cmd.acao === 'tocar_indice' && Number.isInteger(cmd.indice)) {
+                    tocarMusicaEspecifica(cmd.indice);
+                } else if (cmd.acao === 'subir' && Number.isInteger(cmd.indice)) {
+                    moverMusica(cmd.indice, -1);
+                } else if (cmd.acao === 'descer' && Number.isInteger(cmd.indice)) {
+                    moverMusica(cmd.indice, 1);
+                } else if (cmd.acao === 'remover' && Number.isInteger(cmd.indice)) {
+                    removerMusica(cmd.indice);
+                } else if (cmd.acao === 'editar_cantor' && Number.isInteger(cmd.indice) && cmd.cantor) {
+                    if (filaDeReproducao[cmd.indice]) {
+                        filaDeReproducao[cmd.indice].cantor = String(cmd.cantor).trim();
+                        salvarCantorAutomaticamente(String(cmd.cantor).trim());
+                        atualizarTelaFila();
+                    }
+                } else if (cmd.acao === 'adicionar_musica' && cmd.videoId) {
+                    const nova = novaMusicaNaFila({
+                        videoId: String(cmd.videoId),
+                        titulo: String(cmd.titulo || 'Música via Controle'),
+                        cantor: String(cmd.cantor || 'Convidados'),
+                        canal: String(cmd.canal || ''),
+                        duracaoSegundos: cmd.duracaoSegundos || null
+                    });
+                    if (cmd.noTopo) filaDeReproducao.unshift(nova);
+                    else filaDeReproducao.push(nova);
+                    registrarNoPopUpPermanente(nova);
+                    salvarCantorAutomaticamente(nova.cantor);
+                    atualizarTelaFila();
+                } else if (cmd.acao === 'forcar_nota') {
+                    const n = parseInt(cmd.nota, 10);
+                    if (!isNaN(n) && n >= 0 && n <= 100) {
+                        notaForcadaPeloDJ = n;
+                        atualizarDisplayNotaForcada();
+                    } else if (cmd.nota === null) {
+                        notaForcadaPeloDJ = null;
+                        atualizarDisplayNotaForcada();
+                    }
+                } else if (cmd.acao === 'aprovar_pedido' && cmd.key) {
+                    const idx = pedidosPendentes.findIndex(p => p.key === cmd.key);
+                    if (idx !== -1) aprovarPedido(idx);
+                } else if (cmd.acao === 'rejeitar_pedido' && cmd.key) {
+                    database.ref('pedidos').child(cmd.key).remove();
+                } else if (cmd.acao === 'limpar_fila') {
+                    filaDeReproducao = [];
+                    musicaFalhaPendente = null;
+                    atualizarTelaFila(false);
+                }
+            } catch (e) {
+                console.warn('Erro ao executar comando remoto:', e);
+            } finally {
+                database.ref('comandosDJ').child(key).remove().catch(() => {});
+            }
+        });
+        database.ref('comandosDJ').once('value').then(() => {
+            inicializacaoComandosDJ = true;
+        }).catch(() => {
+            inicializacaoComandosDJ = true;
+        });
+
         atualizarTelaFila(true); atualizarTelaHistorico(); atualizarTelaRanking();
     </script>
 </body>
 </html>
-Exibindo index-versao-13.html…
+Exibindo index-versao-14.html…
