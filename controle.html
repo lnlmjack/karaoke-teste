@@ -1,4 +1,4 @@
-controle-v2.5-v2.html
+controle-v2.5-v3.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -280,9 +280,7 @@ controle-v2.5-v2.html
             const elTela = document.getElementById('tela-login');
             const elErro = document.getElementById('login-erro');
             if (elTela) {
-                elTela.style.setProperty('display', 'none', 'important');
-                elTela.style.visibility = 'hidden';
-                elTela.style.pointerEvents = 'none';
+                elTela.remove();
             }
             if (elErro) elErro.style.display = 'none';
         }
@@ -293,7 +291,8 @@ controle-v2.5-v2.html
                 }
             } catch (e) {}
         }
-        function entrar() {
+        function entrar(ev) {
+            if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
             const elUser = document.getElementById('login-user');
             const elPass = document.getElementById('login-pass');
             const elErro = document.getElementById('login-erro');
@@ -311,13 +310,16 @@ controle-v2.5-v2.html
             try { localStorage.removeItem('controleDJLogado'); } catch (e) {}
             location.reload();
         }
-        (function bindLogin() {
+        document.addEventListener('DOMContentLoaded', () => {
             verificarSessao();
             const btn = document.getElementById('btn-entrar-login');
             const pass = document.getElementById('login-pass');
+            const user = document.getElementById('login-user');
             if (btn) btn.addEventListener('click', entrar);
-            if (pass) pass.addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
-        })();
+            if (pass) pass.addEventListener('keydown', e => { if (e.key === 'Enter') entrar(e); });
+            if (user) user.addEventListener('keydown', e => { if (e.key === 'Enter') entrar(e); });
+        });
+        verificarSessao();
 
         const firebaseConfig = {
             apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
@@ -733,4 +735,4 @@ controle-v2.5-v2.html
     </script>
 </body>
 </html>
-Exibindo controle-v2.5-v2.html…
+Exibindo controle-v2.5-v3.html…
