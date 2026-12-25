@@ -434,10 +434,26 @@
 
             database.ref('pedidos').on('value', snap => {
                 const lista = [];
-                snap.forEach(ch => lista.push({ key: ch.key, ...ch.val() }));
-                document.getElementById('qtd-pedidos').textContent = lista.length;
+                snap.forEach(ch => {
+                    const val = ch.val();
+                    if (val && typeof val === 'object') {
+                        lista.push({
+                            key: ch.key,
+                            titulo: String(val.titulo || 'Música sem título'),
+                            cantor: String(val.cantor || 'Convidados'),
+                            duracaoSegundos: val.duracaoSegundos
+                        });
+                    }
+                });
+                const qtdEl = document.getElementById('qtd-pedidos');
+                if (qtdEl) qtdEl.textContent = lista.length;
                 const div = document.getElementById('lista-pedidos');
-                if (!lista.length) { div.innerHTML = '<p style="color:#888;text-align:center;">Nenhum pedido pendente.</p>'; return; }
+                if (!div) return;
+                div.innerHTML = '';
+                if (!lista.length) {
+                    div.innerHTML = '<p style="color:#888;text-align:center;">Nenhum pedido pendente.</p>';
+                    return;
+                }
                 div.innerHTML = lista.map(p => {
                     const curta = ehCurta(p.duracaoSegundos);
                     return `
@@ -447,13 +463,16 @@
                             <span class="duracao-txt ${curta ? 'alerta' : ''}">⏱️ ${fmtDur(p.duracaoSegundos)}</span>
                             ${curta ? '<span class="alerta-curta">⚠️ Música curta — avise o espectador para escolher outra completa</span>' : ''}
                             <div class="item-acoes">
-                                <button class="btn-mini ok" onclick="enviarComando({acao:'aprovar_pedido',key:'${p.key}'})">✅ Aprovar</button>
-                                ${curta ? `<button class="btn-mini warn" onclick="recusarEavisar('${p.key}')">💬 Recusar e avisar</button>` : ''}
-                                <button class="btn-mini del" onclick="enviarComando({acao:'rejeitar_pedido',key:'${p.key}'})">❌ Recusar</button>
+                                <button class="btn-mini ok" onclick="enviarComando({acao:'aprovar_pedido',key:'${escaparAttr(p.key)}'})">✅ Aprovar</button>
+                                ${curta ? `<button class="btn-mini warn" onclick="recusarEavisar('${escaparAttr(p.key)}')">💬 Recusar e avisar</button>` : ''}
+                                <button class="btn-mini del" onclick="enviarComando({acao:'rejeitar_pedido',key:'${escaparAttr(p.key)}'})">❌ Recusar</button>
                             </div>
                         </div>
                     `;
                 }).join('');
+            }, err => {
+                const div = document.getElementById('lista-pedidos');
+                if (div) div.innerHTML = `<p style="color:#ff6b6b;text-align:center;">Erro ao ler pedidos: ${escapar(err && err.message ? err.message : 'sem permissão')}</p>`;
             });
 
             database.ref('configSistema/canaisFavoritos').on('value', s => {
