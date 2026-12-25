@@ -1,9 +1,11 @@
+controle-v2.3.html
+100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Controle Remoto DJ - Karaokê | v2.2</title>
+    <title>Controle Remoto DJ - Karaokê | v2.3</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -85,16 +87,16 @@
     <div id="tela-login">
         <div class="login-card">
             <h1>🎛️ Controle DJ</h1>
-            <p>Karaokê Parada 10.95 · v2.2</p>
-            <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="off">
-            <input type="password" id="login-pass" placeholder="Senha" autocomplete="off">
+            <p>Karaokê Parada 10.95 · v2.3</p>
+            <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="username">
+            <input type="password" id="login-pass" placeholder="Senha" autocomplete="current-password">
             <button type="button" id="btn-entrar-login" onclick="entrar()">Entrar</button>
             <div id="login-erro">Usuário ou senha incorretos.</div>
         </div>
     </div>
 
     <div class="topo">
-        <h2>🎛️ Controle Remoto <span class="topo-badge">v2.2</span></h2>
+        <h2>🎛️ Controle Remoto <span class="topo-badge">v2.3</span></h2>
         <button class="btn-sair" onclick="sair()">Sair</button>
     </div>
 
@@ -110,6 +112,23 @@
                     <button class="btn-ctrl" onclick="enviarComando({acao:'reiniciar'})">⏮️ Início</button>
                     <button class="btn-ctrl btn-amarelo" onclick="enviarComando({acao:'finalizar'})">⏭️ Finalizar e Nota</button>
                     <button class="btn-ctrl btn-verde" style="grid-column: 1 / -1;" onclick="enviarComando({acao:'proxima'})">▶️ Próxima da Fila</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🎯 Escolha da próxima nota</h3>
+                <p id="status-nota-remoto" style="margin:0 0 10px;font-size:13px;color:#ffd54f;">Nota forçada: nenhuma (automática)</p>
+                <div class="grid-controles" style="grid-template-columns: repeat(3, 1fr); margin-bottom:8px;">
+                    <button type="button" class="btn-ctrl" onclick="forcarNotaPreset(65)">60s (65)</button>
+                    <button type="button" class="btn-ctrl" onclick="forcarNotaPreset(75)">70s (75)</button>
+                    <button type="button" class="btn-ctrl" onclick="forcarNotaPreset(85)">80s (85)</button>
+                    <button type="button" class="btn-ctrl" onclick="forcarNotaPreset(95)">90s (95)</button>
+                    <button type="button" class="btn-ctrl btn-amarelo" onclick="forcarNotaPreset(100)">100</button>
+                    <button type="button" class="btn-ctrl btn-vermelho" onclick="limparNotaForcadaRemoto()">Auto</button>
+                </div>
+                <div class="busca-box" style="margin-bottom:0;">
+                    <input type="number" id="input-nota-agora" min="0" max="100" placeholder="Nota exata (0 a 100)">
+                    <button type="button" class="btn-amarelo" style="color:#111;" onclick="forcarNotaAgora()">Aplicar</button>
                 </div>
             </div>
 
@@ -237,7 +256,7 @@
             </div>
         </div>
 
-        <div class="rodape-versao">Controle Remoto DJ · Versão 2.2 (compatível com Painel Versão 21)</div>
+        <div class="rodape-versao">Controle Remoto DJ · Versão 2.3 (compatível com Painel Versão 21)</div>
     </div>
 
     <nav class="nav-bottom">
@@ -249,41 +268,6 @@
     </nav>
 
     <script>
-        function entrar() {
-            const elUser = document.getElementById('login-user');
-            const elPass = document.getElementById('login-pass');
-            const elErro = document.getElementById('login-erro');
-            const elTela = document.getElementById('tela-login');
-            const u = (elUser ? elUser.value : '').trim().toLowerCase();
-            const p = (elPass ? elPass.value : '').trim();
-            if (u === 'leonard' && p === '123') {
-                try { localStorage.setItem('controleDJLogado', '1'); } catch (e) {}
-                if (elTela) {
-                    elTela.style.display = 'none';
-                    elTela.style.visibility = 'hidden';
-                    elTela.style.pointerEvents = 'none';
-                }
-                if (elErro) elErro.style.display = 'none';
-            } else if (elErro) {
-                elErro.textContent = 'Usuário ou senha incorretos. Use leonard / 123.';
-                elErro.style.display = 'block';
-            }
-        }
-        function sair() {
-            try { localStorage.removeItem('controleDJLogado'); } catch (e) {}
-            location.reload();
-        }
-        (function initLogin() {
-            try {
-                if (localStorage.getItem('controleDJLogado') === '1') {
-                    const elTela = document.getElementById('tela-login');
-                    if (elTela) elTela.style.display = 'none';
-                }
-            } catch (e) {}
-            const pass = document.getElementById('login-pass');
-            if (pass) pass.addEventListener('keypress', e => { if (e.key === 'Enter') entrar(); });
-        })();
-
         const firebaseConfig = {
             apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
             authDomain: "karaoke-parada.firebaseapp.com",
@@ -297,6 +281,38 @@
         const database = firebase.database();
         const API_KEY = 'AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4';
         const LIMITE_CURTA = 120;
+
+        function verificarSessao() {
+            try {
+                if (localStorage.getItem('controleDJLogado') === '1') {
+                    document.getElementById('tela-login').style.display = 'none';
+                }
+            } catch (e) {}
+        }
+        function entrar() {
+            const elUser = document.getElementById('login-user');
+            const elPass = document.getElementById('login-pass');
+            const elErro = document.getElementById('login-erro');
+            const elTela = document.getElementById('tela-login');
+            const u = (elUser ? elUser.value : '').trim().toLowerCase();
+            const p = (elPass ? elPass.value : '').trim();
+            if (u === 'leonard' && p === '123') {
+                try { localStorage.setItem('controleDJLogado', '1'); } catch (e) {}
+                if (elTela) elTela.style.setProperty('display', 'none', 'important');
+                if (elErro) elErro.style.display = 'none';
+            } else {
+                if (elErro) {
+                    elErro.textContent = 'Usuário ou senha incorretos. Use leonard / 123.';
+                    elErro.style.display = 'block';
+                }
+            }
+        }
+        function sair() {
+            try { localStorage.removeItem('controleDJLogado'); } catch (e) {}
+            location.reload();
+        }
+        document.getElementById('login-pass').addEventListener('keypress', e => { if (e.key === 'Enter') entrar(); });
+        verificarSessao();
 
         function mudarAba(nome, el) {
             document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
@@ -524,10 +540,38 @@
             alert('Horário limite salvo: ' + h);
         }
 
+        function atualizarStatusNotaRemoto(nota) {
+            const el = document.getElementById('status-nota-remoto');
+            if (!el) return;
+            if (nota === null || nota === undefined || nota === '') {
+                el.textContent = 'Nota forçada: nenhuma (automática)';
+                el.style.color = '#ffd54f';
+            } else {
+                el.textContent = 'Nota forçada: ' + nota;
+                el.style.color = '#00d2ff';
+            }
+        }
+        function forcarNotaPreset(val) {
+            enviarComando({ acao: 'forcar_nota', nota: val });
+            atualizarStatusNotaRemoto(val);
+        }
+        function limparNotaForcadaRemoto() {
+            enviarComando({ acao: 'forcar_nota', nota: null });
+            atualizarStatusNotaRemoto(null);
+        }
+        function forcarNotaAgora() {
+            const inp = document.getElementById('input-nota-agora');
+            const val = parseInt(inp ? inp.value : '', 10);
+            if (isNaN(val) || val < 0 || val > 100) return alert('Informe um valor entre 0 e 100.');
+            enviarComando({ acao: 'forcar_nota', nota: val });
+            atualizarStatusNotaRemoto(val);
+            if (inp) inp.value = '';
+        }
         function forcarNota() {
             const val = parseInt(document.getElementById('input-nota').value, 10);
             if (isNaN(val) || val < 0 || val > 100) return alert('Informe um valor entre 0 e 100.');
             enviarComando({ acao: 'forcar_nota', nota: val });
+            atualizarStatusNotaRemoto(val);
             document.getElementById('input-nota').value = '';
             alert('Nota forçada enviada: ' + val);
         }
@@ -578,7 +622,8 @@
         });
 
         function escapar(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-        function escaparAttr(s) { return String(s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+        function escaparAttr(s) { return String(s || '').replace(/\/g,'\\').replace(/'/g,"\'").replace(/"/g,'&quot;'); }
     </script>
 </body>
 </html>
+Exibindo controle-v2.3.html…
