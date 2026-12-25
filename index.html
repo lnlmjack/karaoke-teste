@@ -1,11 +1,11 @@
-index.html
+index-v2.49-FINAL.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.49-PRELOAD</title>
+    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-FINAL-FINAL</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -389,7 +389,7 @@ index.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>v2.49-PRELOAD</span>
+        <span>v2.49-PRELOAD-FINAL-FINAL</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -423,6 +423,18 @@ index.html
 
     <audio id="audio-tambores" src="tambores.mp3" preload="auto"></audio>
     <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
+            authDomain: "karaoke-parada.firebaseapp.com",
+            databaseURL: "https://karaoke-parada-default-rtdb.firebaseio.com",
+            projectId: "karaoke-parada",
+            storageBucket: "karaoke-parada.firebasestorage.app",
+            messagingSenderId: "379214932685",
+            appId: "1:379214932685:web:936382160fc3ec07751784"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
         let usuariosAutorizados = [
             { usuario: "leonard", senha: "123", tipo: "admin" },
             { usuario: "operador", senha: "123", tipo: "comum" }
@@ -1077,17 +1089,7 @@ index.html
             });
         }
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
-            authDomain: "karaoke-parada.firebaseapp.com",
-            databaseURL: "https://karaoke-parada-default-rtdb.firebaseio.com",
-            projectId: "karaoke-parada",
-            storageBucket: "karaoke-parada.firebasestorage.app",
-            messagingSenderId: "379214932685",
-            appId: "1:379214932685:web:936382160fc3ec07751784"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
+
         iniciarSincronizacaoCantores();
 
         
@@ -2195,41 +2197,6 @@ index.html
             } catch (e) {}
         }
 
-        let playerA = null;
-        let playerB = null;
-        let slotAtivo = 'A';
-        let preloadedVideoId = null;
-
-        function getPlayerAtivo() { return slotAtivo === 'A' ? playerA : playerB; }
-        function getPlayerReserva() { return slotAtivo === 'A' ? playerB : playerA; }
-
-        function atualizarVisibilidadeSlotsTV() {
-            if (!telaTV || telaTV.closed) return;
-            try {
-                const elA = telaTV.document.getElementById('playerA');
-                const elB = telaTV.document.getElementById('playerB');
-                if (elA) elA.classList.toggle('ativo', slotAtivo === 'A');
-                if (elB) elB.classList.toggle('ativo', slotAtivo === 'B');
-            } catch (e) {}
-        }
-
-        function preCarregarProximaDaFila() {
-            if (!playerA || !playerB || !Array.isArray(filaDeReproducao) || filaDeReproducao.length === 0) {
-                preloadedVideoId = null;
-                return;
-            }
-            const proxima = filaDeReproducao[0];
-            if (!proxima || !proxima.videoId || !/^[A-Za-z0-9_-]{11}$/.test(proxima.videoId)) return;
-            if (preloadedVideoId === proxima.videoId) return;
-            const reserva = getPlayerReserva();
-            if (!reserva || typeof reserva.cueVideoById !== 'function') return;
-            try {
-                if (typeof reserva.mute === 'function') reserva.mute();
-                reserva.cueVideoById(proxima.videoId);
-                preloadedVideoId = proxima.videoId;
-            } catch (e) {}
-        }
-
         function iniciarPlayer(YT_API) {
             const criarEventos = (slot) => ({
                 'onStateChange': e => {
@@ -2756,18 +2723,10 @@ index.html
                 atualizarVisibilidadeSlotsTV();
                 try { if (typeof player.unMute === 'function') player.unMute(); } catch (e) {}
                 if (typeof player.playVideo === 'function') player.playVideo();
-            } else if (preloadedVideoId === videoIdReal && playerA && playerB) {
-                slotAtivo = (slotAtivo === 'A') ? 'B' : 'A';
-                player = getPlayerAtivo();
-                preloadedVideoId = null;
-                atualizarVisibilidadeSlotsTV();
-                try { if (typeof player.unMute === 'function') player.unMute(); } catch (e) {}
-                if (typeof player.playVideo === 'function') player.playVideo();
             } else if (player && typeof player.loadVideoById === 'function') {
                 player.loadVideoById(videoIdReal);
                 player.playVideo();
             }
-            setTimeout(preCarregarProximaDaFila, 1500);
             setTimeout(preCarregarProximaDaFila, 1500);
         }
 
@@ -2897,7 +2856,6 @@ index.html
             atualizarResumoFila();
             verificarLimiteHorario();
             buscarDuracoesPendentesFila();
-            preCarregarProximaDaFila();
             preCarregarProximaDaFila();
             
             if (telaTV && !telaTV.closed) {
@@ -3106,4 +3064,4 @@ index.html
     </script>
 </body>
 </html>
-Exibindo index.html…
+Exibindo index-v2.49-FINAL.html…
