@@ -1,4 +1,4 @@
-votacao.html
+votacao-v2.10.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -8,7 +8,7 @@ votacao.html
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <title>Menu - Karaokê Parada 10.95 (TESTE)</title>
+    <title>Menu - Karaokê Parada 10.95</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -80,7 +80,7 @@ votacao.html
             <div style="background: #b31217; color: #fff; padding: 15px; border-radius: 10px; margin-top: 20px; font-weight: bold; font-size: 20px;">💡 Anote aí:<br>Toda Terça-Feira tem Karaokê imperdível aqui no Parada! 🎤</div>
         </div>
     </div>
-    <div class="header">🍻 Parada 10.95 Bar (TESTE)</div>
+    <div class="header">🍻 Parada 10.95 Bar</div>
     <div id="menu-principal">
         <h2 style="color: #fff; margin-bottom: 30px; font-size: 24px;">O que você quer fazer?</h2>
         <button class="btn-menu-grande btn-pedir" onclick="mostrarAba('pedir')"><span class="icone-grande">📩</span>Pedir Música</button>
@@ -142,7 +142,7 @@ votacao.html
         <input type="text" id="input-nome-cantor" placeholder="Digite seu nome ou dupla..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
         <div class="botoes-modal-cantor"><button onclick="confirmarPedidoComCantor()" class="btn-confirmar">Confirmar</button><button onclick="fecharModalCantor()" class="btn-cancelar">Cancelar</button></div>
     </div>
-    <div class="versao-app-cliente">v2.09-TESTE</div>
+    <div class="versao-app-cliente">v2.10</div>
     <div id="notificacao">✅ Pedido enviado ao DJ!</div>
     <script>
         const firebaseConfig = {
@@ -217,8 +217,8 @@ votacao.html
             snapshot.forEach(child => {
                 const f = child.val();
                 if (!f || !f.imagemBase64 || !f.cantor) return;
-                const safeBase64 = f.imagemBase64.replace(/'/g, "\\'");
-                const safeCantor = f.cantor.replace(/'/g, "\\'");
+                const safeBase64 = f.imagemBase64.replace(/'/g, "\'");
+                const safeCantor = f.cantor.replace(/'/g, "\'");
                 html += `<div class="item-foto-galeria"><img src="${f.imagemBase64}" alt="Foto"><p>${f.cantor}</p><div style="display:flex; gap:5px; justify-content:center; padding-bottom:6px;"><button onclick="visualizarFotoModal('${safeBase64}', '${safeCantor}')" class="btn-ver-foto">Ver / Salvar</button></div></div>`;
             });
             galeria.innerHTML = html || '<span style="color:#777; font-size:14px; grid-column: 1/-1;">Nenhuma foto tirada ainda hoje.</span>';
@@ -251,8 +251,10 @@ votacao.html
             try {
                 const response = await fetch('catalogo.csv?v=' + Date.now());
                 const text = await response.text();
-                const delimitador = text.split('\n')[0].includes(';') ? ';' : ',';
-                const linhas = text.split('\n');
+                const delimitador = text.split('
+')[0].includes(';') ? ';' : ',';
+                const linhas = text.split('
+');
                 const separar = linha => {
                     const colunas = []; let celula = ''; let aspas = false;
                     for (const char of linha) {
@@ -283,8 +285,8 @@ votacao.html
             const div = document.getElementById('lista-catalogo');
             if (!lista.length) { div.innerHTML = '<p style="text-align:center; color:#aaa; font-size:18px;">Nenhuma música encontrada.</p>'; return; }
             div.innerHTML = lista.map(m => {
-                const tituloEscapado = m.titulo.replace(/'/g,"\\'").replace(/"/g,'&quot;');
-                const cantorEscapado = m.cantor.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+                const tituloEscapado = m.titulo.replace(/'/g,"\'").replace(/"/g,'&quot;');
+                const cantorEscapado = m.cantor.replace(/'/g,"\'").replace(/"/g,'&quot;');
                 return `<div class="item-resultado" onclick="selecionarDoCatalogo('${tituloEscapado}', '${cantorEscapado}')"><div class="info-resultado"><strong style="font-size:16px; display:block; margin-bottom:4px;">🎤 ${m.cantor}</strong><span style="font-size:14px; color:#fff; display:block;">🎵 ${m.titulo}</span>${m.inicio ? `<span style="font-size:12px; color:#aaa; margin-top:2px; display:block; font-style:italic;">📝 ${m.inicio}</span>` : ''}</div></div>`;
             }).join('');
         }
@@ -377,4 +379,4 @@ votacao.html
     </script>
 </body>
 </html>
-Exibindo votacao.html…
+Exibindo votacao-v2.10.html…
