@@ -1,11 +1,11 @@
-index-v2.49-PRELOAD-FIX3.html
+index-v2.49-PRELOAD-FIX4.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-FIX3</title>
+    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-FIX4</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -389,7 +389,7 @@ index-v2.49-PRELOAD-FIX3.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>v2.49-PRELOAD-FIX3</span>
+        <span>v2.49-PRELOAD-FIX4</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2199,8 +2199,14 @@ index-v2.49-PRELOAD-FIX3.html
                 return;
             }
             const proxima = filaDeReproducao[0];
-            if (!proxima || !proxima.videoId || !/^[A-Za-z0-9_-]{11}$/.test(proxima.videoId)) return;
-            if (preloadedVideoId === proxima.videoId) {
+            const vid = proxima && proxima.videoId ? String(proxima.videoId).trim() : '';
+            if (!vid || vid.length !== 11) {
+                preloadedVideoId = null;
+                preloadStatus = 'vazio';
+                atualizarBadgePreloadFila();
+                return;
+            }
+            if (preloadedVideoId === vid && preloadStatus === 'pronto') {
                 atualizarBadgePreloadFila();
                 return;
             }
@@ -2208,16 +2214,16 @@ index-v2.49-PRELOAD-FIX3.html
             if (!reserva || typeof reserva.cueVideoById !== 'function') return;
             try {
                 preloadStatus = 'carregando';
-                preloadedVideoId = proxima.videoId;
+                preloadedVideoId = vid;
                 atualizarBadgePreloadFila();
                 if (typeof reserva.mute === 'function') reserva.mute();
-                reserva.cueVideoById(proxima.videoId);
+                reserva.cueVideoById(vid);
                 setTimeout(() => {
-                    if (preloadedVideoId === proxima.videoId && preloadStatus === 'carregando') {
+                    if (preloadedVideoId === vid) {
                         preloadStatus = 'pronto';
                         atualizarBadgePreloadFila();
                     }
-                }, 1200);
+                }, 1000);
             } catch (e) {
                 preloadStatus = 'vazio';
                 atualizarBadgePreloadFila();
@@ -2777,40 +2783,23 @@ index-v2.49-PRELOAD-FIX3.html
             m.videoId = videoIdReal;
             videoEsperadoNaReproducao = videoIdReal;
 
-            const pAnterior = getPlayerAtivo();
-            const usouPreload = (preloadedVideoId === videoIdReal && playerA && playerB);
-            if (usouPreload) {
-                try { if (pAnterior && typeof pAnterior.pauseVideo === 'function') pAnterior.pauseVideo(); } catch (e) {}
-                slotAtivo = (slotAtivo === 'A') ? 'B' : 'A';
-                player = getPlayerAtivo();
+            player = getPlayerAtivo() || playerA;
+            if (preloadedVideoId === videoIdReal) {
                 preloadedVideoId = null;
                 preloadStatus = 'vazio';
-                atualizarVisibilidadeSlotsTV();
-                try {
-                    if (typeof player.unMute === 'function') player.unMute();
-                    if (typeof player.setVolume === 'function') player.setVolume(100);
-                    if (typeof player.playVideo === 'function') player.playVideo();
-                } catch (e) {}
-                setTimeout(() => {
-                    try {
-                        const estado = (player && typeof player.getPlayerState === 'function') ? player.getPlayerState() : -1;
-                        if (estado !== 1 && estado !== 3 && typeof player.loadVideoById === 'function') {
-                            player.loadVideoById(videoIdReal);
-                            player.playVideo();
-                        }
-                    } catch (e) {}
-                }, 1200);
-            } else if (getPlayerAtivo() && typeof getPlayerAtivo().loadVideoById === 'function') {
-                player = getPlayerAtivo();
-                atualizarVisibilidadeSlotsTV();
+            }
+            atualizarVisibilidadeSlotsTV();
+            if (player && typeof player.loadVideoById === 'function') {
                 try {
                     if (typeof player.unMute === 'function') player.unMute();
                     if (typeof player.setVolume === 'function') player.setVolume(100);
                     player.loadVideoById(videoIdReal);
                     player.playVideo();
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('Falha ao iniciar video na TV:', e);
+                }
             }
-            setTimeout(preCarregarProximaDaFila, 2000);
+            setTimeout(preCarregarProximaDaFila, 1500);
         }
 
         function iniciarMusica(m, ignorarPausa = false) {
@@ -3148,4 +3137,4 @@ index-v2.49-PRELOAD-FIX3.html
     </script>
 </body>
 </html>
-Exibindo index-v2.49-PRELOAD-FIX3.html…
+Exibindo index-v2.49-PRELOAD-FIX4.html…
