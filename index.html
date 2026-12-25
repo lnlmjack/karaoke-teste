@@ -1,11 +1,11 @@
-index-v2.49-FINAL.html
+index-v2.49-PRELOAD-BADGE.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-FINAL-FINAL</title>
+    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-BADGE</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -389,7 +389,7 @@ index-v2.49-FINAL.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>v2.49-PRELOAD-FINAL-FINAL</span>
+        <span>v2.49-PRELOAD-BADGE</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2166,6 +2166,7 @@ index-v2.49-FINAL.html
         let playerB = null;
         let slotAtivo = 'A';
         let preloadedVideoId = null;
+        let preloadStatus = 'vazio'; // 'vazio', 'carregando', 'pronto'
 
         function getPlayerAtivo() { return slotAtivo === 'A' ? playerA : playerB; }
         function getPlayerReserva() { return slotAtivo === 'A' ? playerB : playerA; }
@@ -2183,24 +2184,74 @@ index-v2.49-FINAL.html
         function preCarregarProximaDaFila() {
             if (!playerA || !playerB || !Array.isArray(filaDeReproducao) || filaDeReproducao.length === 0) {
                 preloadedVideoId = null;
+                preloadStatus = 'vazio';
+                atualizarBadgePreloadFila();
                 return;
             }
             const proxima = filaDeReproducao[0];
             if (!proxima || !proxima.videoId || !/^[A-Za-z0-9_-]{11}$/.test(proxima.videoId)) return;
-            if (preloadedVideoId === proxima.videoId) return;
+            if (preloadedVideoId === proxima.videoId) {
+                atualizarBadgePreloadFila();
+                return;
+            }
             const reserva = getPlayerReserva();
             if (!reserva || typeof reserva.cueVideoById !== 'function') return;
             try {
+                preloadStatus = 'carregando';
+                preloadedVideoId = proxima.videoId;
+                atualizarBadgePreloadFila();
                 if (typeof reserva.mute === 'function') reserva.mute();
                 reserva.cueVideoById(proxima.videoId);
-                preloadedVideoId = proxima.videoId;
-            } catch (e) {}
+                setTimeout(() => {
+                    if (preloadedVideoId === proxima.videoId && preloadStatus === 'carregando') {
+                        preloadStatus = 'pronto';
+                        atualizarBadgePreloadFila();
+                    }
+                }, 1200);
+            } catch (e) {
+                preloadStatus = 'vazio';
+                atualizarBadgePreloadFila();
+            }
+        }
+
+        function atualizarBadgePreloadFila() {
+            const primeiroItem = document.querySelector('#fila .item-fila');
+            if (!primeiroItem) return;
+            const antiga = primeiroItem.querySelector('.badge-preload');
+            if (antiga) antiga.remove();
+            if (!filaDeReproducao.length) return;
+            const proxima = filaDeReproducao[0];
+            if (preloadedVideoId !== proxima.videoId) return;
+            const badge = document.createElement('span');
+            badge.className = 'badge-preload';
+            if (preloadStatus === 'carregando') {
+                badge.textContent = '⏳ Carregando em segundo plano...';
+                badge.style.color = '#ffeb3b';
+                badge.style.borderColor = '#ffeb3b';
+                badge.style.background = '#332b00';
+            } else if (preloadStatus === 'pronto') {
+                badge.textContent = '✅ Pré-carregado (Slot ' + (slotAtivo === 'A' ? 'B' : 'A') + ')';
+                badge.style.color = '#00d2ff';
+                badge.style.borderColor = '#00d2ff';
+                badge.style.background = '#103240';
+                primeiroItem.classList.add('preload-pronto');
+            } else {
+                return;
+            }
+            const dados = primeiroItem.querySelector('.fila-dados');
+            if (dados) dados.appendChild(badge);
         }
 
         function iniciarPlayer(YT_API) {
             const criarEventos = (slot) => ({
                 'onStateChange': e => {
-                    if (slot !== slotAtivo) return;
+                    if (slot !== slotAtivo) {
+                        if (e.data === 5 && preloadedVideoId) {
+                            preloadStatus = 'pronto';
+                            atualizarBadgePreloadFila();
+                        }
+                        return;
+                    }
                     if (e.data === 1) {
                         if (playerCorrespondeMusicaAtual()) {
                             playerMusicaPronta = true;
@@ -2857,6 +2908,7 @@ index-v2.49-FINAL.html
             verificarLimiteHorario();
             buscarDuracoesPendentesFila();
             preCarregarProximaDaFila();
+            atualizarBadgePreloadFila();
             
             if (telaTV && !telaTV.closed) {
                 let proxOverlay = telaTV.document.getElementById('proximo-overlay');
@@ -3064,4 +3116,4 @@ index-v2.49-FINAL.html
     </script>
 </body>
 </html>
-Exibindo index-v2.49-FINAL.html…
+Exibindo index-v2.49-PRELOAD-BADGE.html…
