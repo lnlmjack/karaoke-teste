@@ -13,7 +13,7 @@
         .topo-botoes-acao { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn-topo-acao { padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; border: 1px solid #555; background: #27272a; color: #fff; }
         .btn-ab.ativa { background: #00d2ff; color: #000; border-color: #fff; }
-        #btn-config { background: #ffc107; color: #000; display: none; }
+        #btn-config { background: #ffc107; color: #000; display: inline-flex; }
         #btn-reset-tudo { background: #b31217; border-color: #ff5252; }
         .area-botoes-topo { display: flex; gap: 12px; margin-bottom: 14px; }
         .btn-tv { flex: 1; padding: 14px; font-size: 16px; font-weight: bold; background: #007bff; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
@@ -21,34 +21,19 @@
         .painel { background: #1e1e1e; padding: 15px; border-radius: 8px; min-height: 320px; }
         .fila-resumo { margin-bottom: 10px; padding: 9px 10px; background: #14232c; border: 1px solid #245568; border-radius: 6px; font-size: 13px; }
         .item-fila, .item-ranking, .item-historico { margin: 8px 0; padding: 10px; background: #333; border-radius: 5px; }
-        #tela-login { position: fixed; inset: 0; background: #1a1a1a; z-index: 200000; display: flex; align-items: center; justify-content: center; }
-        .login-box { background: #222; padding: 36px; border-radius: 12px; text-align: center; width: 100%; max-width: 350px; }
-        .login-input { width: 100%; padding: 14px; margin-bottom: 14px; background: #333; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 16px; box-sizing: border-box; }
-        .login-btn { width: 100%; padding: 14px; background: #e52d27; color: #fff; font-size: 17px; font-weight: bold; border: 2px solid #fff; border-radius: 6px; cursor: pointer; }
         .versao-app { position: fixed; bottom: 4px; right: 8px; font-size: 12px; color: #fff; opacity: 0.4; }
     </style>
 </head>
 <body>
-    <div id="tela-login">
-        <div class="login-box">
-            <img src="logop.png" alt="Logo" style="width:120px;border-radius:50%;margin-bottom:14px;">
-            <h2 style="color:#e52d27;margin-top:0;">Painel do DJ (TESTE)</h2>
-            <input type="text" id="login-usuario" class="login-input" placeholder="Usuário">
-            <input type="password" id="login-senha" class="login-input" placeholder="Senha" onkeypress="if(event.key==='Enter') fazerLogin()">
-            <button type="button" class="login-btn" onclick="fazerLogin()">Entrar</button>
-        </div>
-    </div>
-
     <div class="container">
         <div class="topo-header">
-            <h1 style="margin:0;">Painel de Controle - Karaokê (TESTE) <span id="info-operador" style="font-size:14px;color:#00d2ff;">Operador: --</span></h1>
+            <h1 style="margin:0;">Painel de Controle - Karaokê (TESTE) <span id="info-operador" style="font-size:14px;color:#00d2ff;">Operador: LEONARD</span></h1>
             <div class="topo-botoes-acao">
                 <button type="button" id="btn-tela-a" class="btn-topo-acao btn-ab ativa" onclick="alternarTelaAB('A')">Tela A</button>
                 <button type="button" id="btn-tela-b" class="btn-topo-acao btn-ab" onclick="alternarTelaAB('B')">Tela B</button>
                 <button type="button" id="btn-toggle-bloqueio" class="btn-topo-acao" onclick="toggleBloqueioSistema()">Sistema Liberado</button>
                 <button type="button" id="btn-reset-tudo" class="btn-topo-acao" onclick="resetarTudo()">Resetar Tudo</button>
-                <button type="button" id="btn-config" class="btn-topo-acao" onclick="alert('Configurações disponíveis.')">Configurações</button>
-                <button type="button" class="btn-topo-acao" onclick="fazerLogout()">Sair</button>
+                <button type="button" id="btn-config" class="btn-topo-acao" onclick="alert('Modo teste sem bloqueio de login.')">Configurações</button>
             </div>
         </div>
 
@@ -68,7 +53,7 @@
         </div>
     </div>
 
-    <div class="versao-app">v2.48-TESTE-AB</div>
+    <div class="versao-app">v2.48-TESTE-AB-SEM-LOGIN</div>
 
     <script>
         const firebaseConfig = {
@@ -83,44 +68,12 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
-        const usuariosAutorizados = [
-            { usuario: "leonard", senha: "123", tipo: "admin" },
-            { usuario: "operador", senha: "123", tipo: "comum" }
-        ];
-
         var filaDeReproducao = JSON.parse(localStorage.getItem('filaDeReproducao') || '[]');
         let historicoDeReproducao = JSON.parse(localStorage.getItem('historicoDeReproducao') || '[]');
         let ranking = JSON.parse(localStorage.getItem('ranking') || '[]');
         let telaAtivaAB = localStorage.getItem('telaAtivaAB') === 'B' ? 'B' : 'A';
         let janelaA = null;
         let janelaB = null;
-
-        function atualizarHeaderOperador() {
-            const u = localStorage.getItem('usuarioLogado') || '--';
-            const el = document.getElementById('info-operador');
-            if (el) el.textContent = 'Operador: ' + u.toUpperCase();
-        }
-
-        function fazerLogin() {
-            const uInput = (document.getElementById('login-usuario')?.value || '').trim().toLowerCase();
-            const sInput = (document.getElementById('login-senha')?.value || '').trim();
-            const encontrado = usuariosAutorizados.find(u => u.usuario === uInput && u.senha === sInput);
-            if (!encontrado) {
-                alert('Usuário ou senha incorretos.');
-                return;
-            }
-            localStorage.setItem('usuarioLogado', encontrado.usuario);
-            localStorage.setItem('tipoUsuario', encontrado.tipo);
-            document.getElementById('tela-login').style.display = 'none';
-            if (encontrado.tipo === 'admin') document.getElementById('btn-config').style.display = 'inline-flex';
-            atualizarHeaderOperador();
-        }
-
-        function fazerLogout() {
-            localStorage.removeItem('usuarioLogado');
-            localStorage.removeItem('tipoUsuario');
-            location.reload();
-        }
 
         function atualizarBotoesAB() {
             document.getElementById('btn-tela-a')?.classList.toggle('ativa', telaAtivaAB === 'A');
@@ -184,12 +137,6 @@
         window.addEventListener('DOMContentLoaded', () => {
             atualizarBotoesAB();
             atualizarResumoFila();
-            const usuario = localStorage.getItem('usuarioLogado');
-            if (usuario) {
-                document.getElementById('tela-login').style.display = 'none';
-                if (localStorage.getItem('tipoUsuario') === 'admin') document.getElementById('btn-config').style.display = 'inline-flex';
-                atualizarHeaderOperador();
-            }
         });
     </script>
 </body>
