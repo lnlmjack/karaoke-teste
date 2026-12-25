@@ -1,11 +1,11 @@
-index-v2.49-PRELOAD-FIX2.html
+index-v2.49-PRELOAD-FIX3.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-FIX2</title>
+    <title>Painel do DJ - Karaokê | v2.49-PRELOAD-FIX3</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -389,7 +389,7 @@ index-v2.49-PRELOAD-FIX2.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>v2.49-PRELOAD-FIX2</span>
+        <span>v2.49-PRELOAD-FIX3</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2176,8 +2176,18 @@ index-v2.49-PRELOAD-FIX2.html
             try {
                 const elA = telaTV.document.getElementById('playerA');
                 const elB = telaTV.document.getElementById('playerB');
-                if (elA) elA.classList.toggle('ativo', slotAtivo === 'A');
-                if (elB) elB.classList.toggle('ativo', slotAtivo === 'B');
+                if (elA) {
+                    elA.classList.toggle('ativo', slotAtivo === 'A');
+                    elA.style.zIndex = slotAtivo === 'A' ? '2' : '1';
+                    elA.style.opacity = slotAtivo === 'A' ? '1' : '0';
+                    elA.style.pointerEvents = slotAtivo === 'A' ? 'auto' : 'none';
+                }
+                if (elB) {
+                    elB.classList.toggle('ativo', slotAtivo === 'B');
+                    elB.style.zIndex = slotAtivo === 'B' ? '2' : '1';
+                    elB.style.opacity = slotAtivo === 'B' ? '1' : '0';
+                    elB.style.pointerEvents = slotAtivo === 'B' ? 'auto' : 'none';
+                }
             } catch (e) {}
         }
 
@@ -2767,8 +2777,10 @@ index-v2.49-PRELOAD-FIX2.html
             m.videoId = videoIdReal;
             videoEsperadoNaReproducao = videoIdReal;
 
+            const pAnterior = getPlayerAtivo();
             const usouPreload = (preloadedVideoId === videoIdReal && playerA && playerB);
             if (usouPreload) {
+                try { if (pAnterior && typeof pAnterior.pauseVideo === 'function') pAnterior.pauseVideo(); } catch (e) {}
                 slotAtivo = (slotAtivo === 'A') ? 'B' : 'A';
                 player = getPlayerAtivo();
                 preloadedVideoId = null;
@@ -2777,27 +2789,28 @@ index-v2.49-PRELOAD-FIX2.html
                 try {
                     if (typeof player.unMute === 'function') player.unMute();
                     if (typeof player.setVolume === 'function') player.setVolume(100);
+                    if (typeof player.playVideo === 'function') player.playVideo();
                 } catch (e) {}
-                if (typeof player.playVideo === 'function') player.playVideo();
-
                 setTimeout(() => {
                     try {
                         const estado = (player && typeof player.getPlayerState === 'function') ? player.getPlayerState() : -1;
-                        if (estado !== 1 && typeof player.loadVideoById === 'function') {
+                        if (estado !== 1 && estado !== 3 && typeof player.loadVideoById === 'function') {
                             player.loadVideoById(videoIdReal);
                             player.playVideo();
                         }
                     } catch (e) {}
-                }, 1500);
-            } else if (player && typeof player.loadVideoById === 'function') {
+                }, 1200);
+            } else if (getPlayerAtivo() && typeof getPlayerAtivo().loadVideoById === 'function') {
+                player = getPlayerAtivo();
+                atualizarVisibilidadeSlotsTV();
                 try {
                     if (typeof player.unMute === 'function') player.unMute();
                     if (typeof player.setVolume === 'function') player.setVolume(100);
+                    player.loadVideoById(videoIdReal);
+                    player.playVideo();
                 } catch (e) {}
-                player.loadVideoById(videoIdReal);
-                player.playVideo();
             }
-            setTimeout(preCarregarProximaDaFila, 1500);
+            setTimeout(preCarregarProximaDaFila, 2000);
         }
 
         function iniciarMusica(m, ignorarPausa = false) {
@@ -3135,4 +3148,4 @@ index-v2.49-PRELOAD-FIX2.html
     </script>
 </body>
 </html>
-Exibindo index-v2.49-PRELOAD-FIX2.html…
+Exibindo index-v2.49-PRELOAD-FIX3.html…
