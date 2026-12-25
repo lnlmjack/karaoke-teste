@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.55</title>
+    <title>Painel do DJ - Karaokê | v2.56</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -335,7 +335,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.55</span>
+        <span>v2.56</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -810,7 +810,7 @@
             const soma = filaDeReproducao.reduce((a, m) => a + (Number(m.duracaoSegundos)>0?Number(m.duracaoSegundos):0), 0);
             el.innerHTML = `<strong>${total}</strong> ${total===1?'música':'músicas'} na fila · <strong>${formatarDuracao(soma)}</strong> de duração estimada`;
         }
-        function atualizarTelaFila(ignorarBackup = false) {
+        function atualizarTelaFila(ignorarBackup = false, pularPreload = false) {
             filaDeReproducao = normalizarFila(filaDeReproducao);
             persistirFilaLocal();
             if (!ignorarBackup) database.ref('backupFila').set(filaDeReproducao).catch(() => {});
@@ -841,7 +841,7 @@
                 } catch (e) {}
             }
             atualizarPopUpFila();
-            iniciarPreloadProximaMusica();
+            if (!pularPreload) iniciarPreloadProximaMusica();
         }
         function registrarNoPopUpPermanente(m) {
             if (!m) return;
@@ -1306,6 +1306,7 @@
         async function executarInicioMusica(m) {
             const idExec = ++idReproducaoAtiva;
             ocultarTelaNota();
+            pararMonitorPreload();
             salvarFaixaEmReproducao(m);
             notaJaGeradaNestaMusica = false; encerramentoJaProcessadoNestaMusica = false; playerMusicaPronta = false; videoEsperadoNaReproducao = null;
             m.timestampInicio = Date.now();
@@ -1316,15 +1317,17 @@
             database.ref('votosAtual').remove().catch(() => {});
             database.ref('statusAtual').set({ cantor: m.cantor, titulo: m.titulo, id: Date.now() }).catch(() => {});
             musicaAtual = m; historicoDeReproducao.push(m);
-            atualizarTelaFila(); atualizarTelaHistorico(); atualizarTelaRanking();
             if (telaTV && !telaTV.closed && m.cantor !== 'Convidados') {
                 const ov = telaTV.document.getElementById('cantor-overlay');
                 if (ov) { ov.innerHTML = `<span class="aviso">Com a Voz</span><p class="nome">${escaparTextoFila(m.cantor)}</p>`; ov.style.top = '-200px'; setTimeout(() => ov.style.top = '20px', 100); }
             }
             captando = true; somaEnergia = 0; qtdLeituras = 0; notaForcadaPeloDJ = null; atualizarDisplayNotaForcada(); erroNoPlayer = false;
+
             const realId = await resolverVideoIdValido(m);
             if (idExec !== idReproducaoAtiva || musicaAtual !== m) return;
             m.videoId = realId; videoEsperadoNaReproducao = realId;
+
+            // 1. PRIMEIRO verifica e promove o slot já bufferizado ANTES de mexer na fila ou no preload!
             const jaTemBufferNoPreload = !!(
                 playerPreload &&
                 typeof playerPreload.getVideoData === 'function' &&
@@ -1332,13 +1335,13 @@
                 (Number(playerPreload.getVideoLoadedFraction && playerPreload.getVideoLoadedFraction()) || 0) > 0
             );
             if (jaTemBufferNoPreload && playerA && playerB) {
-                // Troca real de slots: o player que já bufferizou vira o principal sem recarregar do zero!
                 slotAtivoTV = (slotAtivoTV === 'A') ? 'B' : 'A';
                 sincronizarReferenciasSlotsTV();
                 try {
                     if (playerPreload && typeof playerPreload.pauseVideo === 'function') playerPreload.pauseVideo();
                 } catch (e) {}
                 try {
+                    if (typeof player.setPlaybackRate === 'function') player.setPlaybackRate(1);
                     player.unMute();
                     player.seekTo(0, true);
                     player.playVideo();
@@ -1346,12 +1349,21 @@
                     player.loadVideoById(realId);
                     player.playVideo();
                 }
-                // Reaproveita o slot antigo para pré-carregar a próxima música da fila
-                setTimeout(() => iniciarPreloadProximaMusica(), 600);
             } else if (player && typeof player.loadVideoById === 'function') {
                 player.loadVideoById(realId);
                 player.playVideo();
             }
+
+            // 2. Só DEPOIS atualiza a UI (sem sobrescrever o preload no mesmo instante)
+            atualizarTelaHistorico();
+            atualizarTelaRanking();
+            atualizarTelaFila(false, true);
+
+            // 3. Aguarda 800ms para o vídeo na TV estabilizar e então inicia o buffer da NOVA primeira da fila
+            ultimoVideoPreloadIniciado = '';
+            ultimoPctPreloadPublicado = -1;
+            slotBProntoParaVideoId = '';
+            setTimeout(() => iniciarPreloadProximaMusica(), 800);
         }
         function iniciarMusica(m, ignorarPausa = false) {
             if (!m) return;
@@ -1390,7 +1402,7 @@
             idReproducaoAtiva++; musicaAtual = null; playerMusicaPronta = false; videoEsperadoNaReproducao = null;
             atualizarTelaRanking(); salvarFaixaEmReproducao(escolhida);
             operacaoFilaEmAndamento = true; musicaFalhaPendente = null; erroTratadoDaFilaId = null;
-            persistirFilaLocal(); atualizarTelaFila();
+            persistirFilaLocal(); atualizarTelaFila(false, true);
             iniciarMusica(escolhida, false);
             if (timerOperacaoFila) clearTimeout(timerOperacaoFila);
             timerOperacaoFila = setTimeout(() => { operacaoFilaEmAndamento = false; timerOperacaoFila = null; }, Math.max(1000, tempoPausaSegundos * 1000 + 1000));
@@ -1400,13 +1412,8 @@
             if (musicaFalhaPendente) return;
             if (filaDeReproducao.length > 0) {
                 const prox = filaDeReproducao.shift();
-                if (statusPreloadAtual.videoId === prox.videoId) {
-                    ultimoVideoPreloadIniciado = '';
-                    ultimoPctPreloadPublicado = -1;
-                    slotBProntoParaVideoId = '';
-                    publicarStatusPreload({ videoId: '', status: 'vazio', pct: 0, slot: 'B' });
-                }
-                salvarFaixaEmReproducao(prox); persistirFilaLocal(); atualizarTelaFila(); iniciarMusica(prox);
+
+                salvarFaixaEmReproducao(prox); persistirFilaLocal(); atualizarTelaFila(false, true); iniciarMusica(prox);
             } else {
                 musicaAtual = null; atualizarTelaRanking();
                 if (telaTV && !telaTV.closed) { const ov = telaTV.document.getElementById('cantor-overlay'), ta = telaTV.document.getElementById('tela-aguardando'); if (ov) ov.style.top = '-200px'; if (ta) ta.style.display = 'flex'; }
@@ -1560,4 +1567,3 @@
     </script>
 </body>
 </html>
-Exibindo index-v2.55-completo.html…
