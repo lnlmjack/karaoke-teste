@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.62</title>
+    <title>Painel do DJ - Karaokê | v2.63</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -111,6 +111,14 @@
         .estat-resumo-dia { display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid #292929; font-size: 12px; }
         .estat-ranking-musicas { margin: 0; padding-left: 25px; }
         .estat-ranking-musicas li { padding: 6px 4px; border-bottom: 1px solid #292929; color: #ddd; }
+        .estat-cabecalho-lista { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .estat-filtro-select { padding: 7px 10px; border-radius: 6px; border: 1px solid #555; background: #111; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .estat-lista-cantadas { list-style: none; margin: 0; padding: 0; }
+        .estat-item-cantada { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid #292929; font-size: 13px; }
+        .estat-item-cantada-info { min-width: 0; flex: 1; }
+        .estat-item-cantada-titulo { color: #fff; font-weight: bold; overflow-wrap: anywhere; }
+        .estat-item-cantada-sub { color: #bbb; font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+        .estat-item-cantada-nota { flex: 0 0 auto; padding: 4px 8px; border-radius: 6px; background: #222; border: 1px solid rgba(255,235,59,.4); color: #ffeb3b; font-weight: 800; font-size: 12px; white-space: nowrap; }
         .estat-vazio { color: #888; font-size: 13px; text-align: center; padding: 15px; }
         #modal-manual-conteudo { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; padding: 30px; border-radius: 12px; z-index: 300; box-shadow: 0 10px 40px rgba(0,0,0,0.9); border: 2px solid #00d2ff; width: 90%; max-width: 850px; max-height: 85vh; overflow-y: auto; color: #ddd; text-align: left; }
         #fundo-modal-manual { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 299; }
@@ -340,7 +348,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.62</span>
+        <span>v2.63</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -1217,7 +1225,9 @@
             }
             notaFinal = Math.floor(notaFinal) || 65;
 
-            ranking.push({ nome: nomeDoCantor, nota: notaFinal, titulo: tituloDaMusica, duracaoSegundos: musicaDaNota.duracaoSegundos || null, votos: votosCongelados });
+            ranking.push({ nome: nomeDoCantor, nota: notaFinal, titulo: tituloDaMusica, duracaoSegundos: musicaDaNota.duracaoSegundos || null, votos: votosCongelados, timestamp: tempoInicioCanto || Date.now(), ordemExecucao: musicaDaNota.ordemExecucao || (historicoDeReproducao.length) });
+            musicaDaNota.nota = notaFinal;
+            try { localStorage.setItem('historicoDeReproducao', JSON.stringify(historicoDeReproducao)); } catch (e) {}
             try { atualizarTelaRanking(); } catch (e) {}
             database.ref('statusAtual').set({ cantor: 'Avaliando...', titulo: 'Olhe para a tela da TV!', id: 'avaliando' }).catch(() => {});
 
@@ -1321,7 +1331,10 @@
             }
             database.ref('votosAtual').remove().catch(() => {});
             database.ref('statusAtual').set({ cantor: m.cantor, titulo: m.titulo, id: Date.now() }).catch(() => {});
-            musicaAtual = m; historicoDeReproducao.push(m);
+            musicaAtual = m;
+            if (!m.timestampInicio) m.timestampInicio = Date.now();
+            m.ordemExecucao = historicoDeReproducao.length + 1;
+            historicoDeReproducao.push(m);
             if (telaTV && !telaTV.closed && m.cantor !== 'Convidados') {
                 const ov = telaTV.document.getElementById('cantor-overlay');
                 if (ov) { ov.innerHTML = `<span class="aviso">Com a Voz</span><p class="nome">${escaparTextoFila(m.cantor)}</p>`; ov.style.top = '-200px'; setTimeout(() => ov.style.top = '20px', 100); }
@@ -1494,18 +1507,108 @@
             renderizarEstatisticasAvancadas();
         }
         function dataLocalISO(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+        let filtroListagemCantadas = 'ordem';
+        function alterarFiltroListagemCantadas(valor) {
+            filtroListagemCantadas = valor || 'ordem';
+            renderizarEstatisticasAvancadas();
+        }
+        function buscarNotaCorrespondente(item, idxFallback) {
+            if (typeof item.nota === 'number' && !Number.isNaN(item.nota)) return item.nota;
+            const tit = String(item.titulo || '').trim().toLowerCase();
+            const cant = String(item.cantor || '').trim().toLowerCase();
+            const achado = ranking.find(r =>
+                String(r.titulo || '').trim().toLowerCase() === tit &&
+                String(r.nome || r.cantor || '').trim().toLowerCase() === cant
+            ) || ranking.find(r => String(r.titulo || '').trim().toLowerCase() === tit);
+            if (achado && typeof achado.nota === 'number') return achado.nota;
+            return null;
+        }
         function renderizarEstatisticasAvancadas() {
             const area = document.getElementById('estat-conteudo'), iI = document.getElementById('estat-data-inicio'), iF = document.getElementById('estat-data-fim');
             if (!area || !iI || !iF) return;
             const hoje = new Date(); if (!iF.value) iF.value = dataLocalISO(hoje);
             if (!iI.value) { const p = new Date(hoje); p.setDate(p.getDate()-29); iI.value = dataLocalISO(p); }
-            const regs = historicoDeReproducao.map(x => ({ ...x, dt: x.timestampInicio?new Date(x.timestampInicio):null })).filter(x => x.dt && !Number.isNaN(x.dt.getTime())).filter(x => { const d = dataLocalISO(x.dt); return d>=iI.value && d<=iF.value; });
-            if (!regs.length) { area.innerHTML = '<p class="estat-vazio">Nenhuma música com data registrada no período.</p>'; return; }
+
+            const baseComOrdem = historicoDeReproducao.map((x, idx) => ({
+                ...x,
+                ordemReal: Number(x.ordemExecucao) || (idx + 1),
+                dt: x.timestampInicio ? new Date(x.timestampInicio) : null,
+                notaRef: buscarNotaCorrespondente(x, idx)
+            }));
+            const regs = baseComOrdem
+                .filter(x => x.dt && !Number.isNaN(x.dt.getTime()))
+                .filter(x => { const d = dataLocalISO(x.dt); return d >= iI.value && d <= iF.value; });
+            const fonteLista = regs.length ? regs : baseComOrdem;
+
+            if (!fonteLista.length) { area.innerHTML = '<p class="estat-vazio">Nenhuma música registrada ainda.</p>'; return; }
+
             const porDia = {}, porHora = Array(24).fill(0), porMusica = {};
-            regs.forEach(x => { const d = dataLocalISO(x.dt); porDia[d] = (porDia[d]||0)+1; porHora[x.dt.getHours()]++; const k = String(x.titulo||'').toLowerCase(); if (!porMusica[k]) porMusica[k]={titulo:x.titulo,total:0}; porMusica[k].total++; });
+            (regs.length ? regs : []).forEach(x => {
+                const d = dataLocalISO(x.dt);
+                porDia[d] = (porDia[d]||0)+1;
+                porHora[x.dt.getHours()]++;
+                const k = String(x.titulo||'').toLowerCase();
+                if (!porMusica[k]) porMusica[k]={titulo:x.titulo,total:0};
+                porMusica[k].total++;
+            });
             const maxH = Math.max(...porHora, 1);
             const rankM = Object.values(porMusica).sort((a,b)=>b.total-a.total).slice(0,10).map(m=>`<li><strong>${m.total}×</strong> ${escaparTextoFila(m.titulo)}</li>`).join('');
-            area.innerHTML = `<div class="estat-cartoes"><div class="estat-cartao">Músicas cantadas<strong>${regs.length}</strong></div><div class="estat-cartao">Dias ativos<strong>${Object.keys(porDia).length}</strong></div></div><div class="estat-secao"><h3>⏰ Horários de pico</h3><div class="estat-grafico-barras">${porHora.map((t,h)=>`<div class="estat-barra-item"><span class="estat-barra-valor">${t||''}</span><div class="estat-barra" style="height:${t?Math.max(3,Math.round(t/maxH*115)):2}px;background:linear-gradient(180deg,#ffeb3b,#fd7e14)"></div><span class="estat-barra-label">${String(h).padStart(2,'0')}h</span></div>`).join('')}</div></div><div class="estat-secao"><h3>🏆 Mais cantadas</h3><ol class="estat-ranking-musicas">${rankM}</ol></div>`;
+
+            const ordenadas = [...fonteLista].sort((a, b) => {
+                if (filtroListagemCantadas === 'nota') {
+                    const na = a.notaRef === null ? -1 : Number(a.notaRef);
+                    const nb = b.notaRef === null ? -1 : Number(b.notaRef);
+                    if (nb !== na) return nb - na;
+                    return a.ordemReal - b.ordemReal;
+                }
+                if (filtroListagemCantadas === 'cantor') {
+                    return String(a.cantor || 'Convidados').localeCompare(String(b.cantor || 'Convidados'), 'pt-BR', { sensitivity: 'base' }) || (a.ordemReal - b.ordemReal);
+                }
+                if (filtroListagemCantadas === 'musica') {
+                    return String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt-BR', { sensitivity: 'base' }) || (a.ordemReal - b.ordemReal);
+                }
+                return a.ordemReal - b.ordemReal;
+            });
+
+            const listaHtml = ordenadas.map(item => {
+                const notaTxt = item.notaRef !== null ? `⭐ Nota: ${item.notaRef}` : 'Nota: --';
+                return `
+                    <li class="estat-item-cantada">
+                        <div class="estat-item-cantada-info">
+                            <div class="estat-item-cantada-titulo">${item.ordemReal}º — 🎵 ${escaparTextoFila(item.titulo || 'Música sem título')}</div>
+                            <div class="estat-item-cantada-sub">🎤 Cantor: ${escaparTextoFila(item.cantor || 'Convidados')}</div>
+                        </div>
+                        <span class="estat-item-cantada-nota">${notaTxt}</span>
+                    </li>
+                `;
+            }).join('');
+
+            area.innerHTML = `
+                <div class="estat-cartoes">
+                    <div class="estat-cartao">Músicas cantadas<strong>${fonteLista.length}</strong></div>
+                    <div class="estat-cartao">Dias ativos<strong>${Object.keys(porDia).length}</strong></div>
+                </div>
+                <div class="estat-secao">
+                    <h3>⏰ Horários de pico</h3>
+                    <div class="estat-grafico-barras">${porHora.map((t,h)=>`<div class="estat-barra-item"><span class="estat-barra-valor">${t||''}</span><div class="estat-barra" style="height:${t?Math.max(3,Math.round(t/maxH*115)):2}px;background:linear-gradient(180deg,#ffeb3b,#fd7e14)"></div><span class="estat-barra-label">${String(h).padStart(2,'0')}h</span></div>`).join('')}</div>
+                </div>
+                <div class="estat-secao">
+                    <h3>🏆 Mais cantadas</h3>
+                    <ol class="estat-ranking-musicas">${rankM || '<li style="color:#888;">Sem dados no período.</li>'}</ol>
+                </div>
+                <div class="estat-secao">
+                    <div class="estat-cabecalho-lista">
+                        <h3 style="margin:0;">🎤 Músicas cantadas (cantor, nota e ordem)</h3>
+                        <select class="estat-filtro-select" onchange="alterarFiltroListagemCantadas(this.value)" aria-label="Ordenar músicas cantadas">
+                            <option value="ordem" ${filtroListagemCantadas==='ordem'?'selected':''}>Ordem das músicas cantadas</option>
+                            <option value="nota" ${filtroListagemCantadas==='nota'?'selected':''}>Maiores notas</option>
+                            <option value="cantor" ${filtroListagemCantadas==='cantor'?'selected':''}>Nome dos cantores</option>
+                            <option value="musica" ${filtroListagemCantadas==='musica'?'selected':''}>Nome da música</option>
+                        </select>
+                    </div>
+                    <ul class="estat-lista-cantadas">${listaHtml}</ul>
+                </div>
+            `;
         }
         function atualizarTelaRanking() {
             localStorage.setItem('ranking', JSON.stringify(ranking));
