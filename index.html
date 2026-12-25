@@ -1,11 +1,9 @@
-index-v2.54-completo.html
-100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.54</title>
+    <title>Painel do DJ - Karaokê | v2.55</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -337,7 +335,7 @@ index-v2.54-completo.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.54</span>
+        <span>v2.55</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -503,6 +501,10 @@ index-v2.54-completo.html
         let ultimoPctPreloadPublicado = -1;
         let ultimoVideoPreloadIniciado = '';
         let slotBProntoParaVideoId = '';
+        let slotAtivoTV = 'A'; // 'A' = #player principal, 'B' = #player-preload promovido
+        let playerA = null;
+        let playerB = null;
+        let ytApiRef = null;
         let transicaoFilaTimer = null;
         let timerNota = null;
         let timerRoletaNota = null;
@@ -974,8 +976,9 @@ index-v2.54-completo.html
                 <title>TV - Parada 10.95</title>
                 <style>
                     body { margin: 0; background: #000; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 100vh; color: white; font-family: Arial; }
-                    #player { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
-                    #player-preload { width: 320px; height: 180px; position: fixed; right: 16px; bottom: 16px; z-index: 2; opacity: 0.01; pointer-events: none; }
+                    .slot-tv { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; pointer-events: none; }
+                    .slot-tv.ativo { z-index: 5; opacity: 1; }
+                    .slot-tv.buffer { width: 320px; height: 180px; position: fixed; right: 16px; bottom: 16px; left: auto; top: auto; z-index: 2; opacity: 0.01; }
                     #logo-bar { position: absolute !important; top: 0 !important; left: 0 !important; z-index: 25; pointer-events: none; display: flex; align-items: flex-start; }
                     #logo-bar img { height: 140px !important; width: auto !important; display: block; }
                     #logo-bar span { font-size: 34px; font-weight: 900; color: #fff; text-shadow: 3px 3px 10px #000; display: block; margin-top: 15px; margin-left: 15px; white-space: nowrap; }
@@ -1015,8 +1018,8 @@ index-v2.54-completo.html
                     <div id="tela-erro-musica"><h1>⚠️ Problema na transmissão</h1><p id="erro-musica-titulo" style="color:#00d2ff;font-weight:bold;"></p><p id="erro-musica-cantor" style="color:#ffeb3b;font-weight:bold;"></p><p>O DJ vai localizar outro vídeo para esta música. A fila foi preservada.</p></div>
                     <div id="tela-nota"><h1 style="font-size:36px;color:#ffeb3b;margin-bottom:5px;">🍻 PARADA 10.95 BAR</h1><h2 style="font-size:26px;margin-bottom:25px;">Voz: <span id="nota-cantor-nome" style="color:#e52d27;"></span></h2><div id="nota-loading" style="font-size:26px;color:#fff;">Calculando energia e votos... 🥁</div><div id="nota-resultado" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:70px;width:95%;max-width:1200px;"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;"><div style="font-size:26px;color:#aaa;margin-bottom:5px;">Pontuação Final:</div><div id="nota-valor" style="font-size:160px;font-weight:900;line-height:1;color:#fff;">--</div></div><div id="tv-foto-container" style="display:none;flex:1.2;align-items:center;justify-content:center;"><img id="tv-foto-img" style="max-width:100%;max-height:450px;object-fit:contain;border-radius:12px;border:5px solid #ffeb3b;box-shadow:0 0 40px rgba(255,235,59,0.7);" alt="Foto do Cantor"></div></div></div>
                     <button id="btn-liberar" onclick="this.style.display='none';">👆 Clique em qualquer lugar desta tela para liberar o som (F11)</button>
-                    <div id="player"></div>
-                    <div id="player-preload"></div>
+                    <div id="player" class="slot-tv ativo"></div>
+                    <div id="player-preload" class="slot-tv buffer"></div>
                     <script>
                         const sonsBaseTV = {};
                         function tocarArquivoUnicoTV(arquivo) {
@@ -1063,23 +1066,61 @@ index-v2.54-completo.html
             }, 2500);
         }
 
-        function iniciarPlayer(YT_API) {
-            player = new YT_API.Player(telaTV.document.getElementById('player'), {
-                videoId: '', playerVars: { autoplay: 1, controls: 1, fs: 0 },
-                events: {
-                    onStateChange: e => {
-                        if (e.data === 1 && playerCorrespondeMusicaAtual()) { playerMusicaPronta = true; ocultarErroMusicaTV(); }
-                        else if (e.data === 0 && musicaAtual && !musicaFalhaPendente && playerMusicaPronta && playerCorrespondeMusicaAtual()) encerrarMusicaAtual('fim');
-                    },
-                    onError: e => tratarErroReproducao(e)
+        function criarEventosSlot(slotId) {
+            return {
+                onStateChange: e => {
+                    if (slotAtivoTV !== slotId) return;
+                    if (e.data === 1 && playerCorrespondeMusicaAtual()) { playerMusicaPronta = true; ocultarErroMusicaTV(); }
+                    else if (e.data === 0 && musicaAtual && !musicaFalhaPendente && playerMusicaPronta && playerCorrespondeMusicaAtual()) encerrarMusicaAtual('fim');
+                },
+                onError: e => {
+                    if (slotAtivoTV === slotId) tratarErroReproducao(e);
                 }
+            };
+        }
+        function sincronizarReferenciasSlotsTV() {
+            if (slotAtivoTV === 'A') {
+                player = playerA;
+                playerPreload = playerB;
+            } else {
+                player = playerB;
+                playerPreload = playerA;
+            }
+            if (!telaTV || telaTV.closed) return;
+            try {
+                const elA = telaTV.document.getElementById('player');
+                const elB = telaTV.document.getElementById('player-preload');
+                if (elA && elB) {
+                    if (slotAtivoTV === 'A') {
+                        elA.className = 'slot-tv ativo';
+                        elB.className = 'slot-tv buffer';
+                    } else {
+                        elB.className = 'slot-tv ativo';
+                        elA.className = 'slot-tv buffer';
+                    }
+                }
+            } catch (e) {}
+        }
+        function iniciarPlayer(YT_API) {
+            ytApiRef = YT_API;
+            slotAtivoTV = 'A';
+            playerA = new YT_API.Player(telaTV.document.getElementById('player'), {
+                videoId: '', playerVars: { autoplay: 1, controls: 1, fs: 0 },
+                events: criarEventosSlot('A')
             });
             try {
-                playerPreload = new YT_API.Player(telaTV.document.getElementById('player-preload'), {
+                playerB = new YT_API.Player(telaTV.document.getElementById('player-preload'), {
                     videoId: '', playerVars: { autoplay: 0, controls: 0, mute: 1 },
-                    events: { onReady: () => iniciarPreloadProximaMusica() }
+                    events: {
+                        ...criarEventosSlot('B'),
+                        onReady: () => {
+                            sincronizarReferenciasSlotsTV();
+                            iniciarPreloadProximaMusica();
+                        }
+                    }
                 });
             } catch (e) {}
+            sincronizarReferenciasSlotsTV();
             const bTv = document.getElementById('botaoTV');
             if (bTv) { bTv.innerHTML = "✅ TELA CONECTADA!"; bTv.style.background = "#17a2b8"; }
             if (telaTV && !telaTV.closed) telaTV.document.getElementById('tela-aguardando').style.display = 'flex';
@@ -1284,7 +1325,33 @@ index-v2.54-completo.html
             const realId = await resolverVideoIdValido(m);
             if (idExec !== idReproducaoAtiva || musicaAtual !== m) return;
             m.videoId = realId; videoEsperadoNaReproducao = realId;
-            if (player && typeof player.loadVideoById === 'function') { player.loadVideoById(realId); player.playVideo(); }
+            const jaTemBufferNoPreload = !!(
+                playerPreload &&
+                typeof playerPreload.getVideoData === 'function' &&
+                playerPreload.getVideoData()?.video_id === realId &&
+                (Number(playerPreload.getVideoLoadedFraction && playerPreload.getVideoLoadedFraction()) || 0) > 0
+            );
+            if (jaTemBufferNoPreload && playerA && playerB) {
+                // Troca real de slots: o player que já bufferizou vira o principal sem recarregar do zero!
+                slotAtivoTV = (slotAtivoTV === 'A') ? 'B' : 'A';
+                sincronizarReferenciasSlotsTV();
+                try {
+                    if (playerPreload && typeof playerPreload.pauseVideo === 'function') playerPreload.pauseVideo();
+                } catch (e) {}
+                try {
+                    player.unMute();
+                    player.seekTo(0, true);
+                    player.playVideo();
+                } catch (e) {
+                    player.loadVideoById(realId);
+                    player.playVideo();
+                }
+                // Reaproveita o slot antigo para pré-carregar a próxima música da fila
+                setTimeout(() => iniciarPreloadProximaMusica(), 600);
+            } else if (player && typeof player.loadVideoById === 'function') {
+                player.loadVideoById(realId);
+                player.playVideo();
+            }
         }
         function iniciarMusica(m, ignorarPausa = false) {
             if (!m) return;
@@ -1493,4 +1560,4 @@ index-v2.54-completo.html
     </script>
 </body>
 </html>
-Exibindo index-v2.54-completo.html…
+Exibindo index-v2.55-completo.html…
