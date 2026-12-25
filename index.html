@@ -1,11 +1,11 @@
-index-versao-11.html
+index-versao-12.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 11</title>
+    <title>Painel do DJ - Karaokê | Versão 12</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-11.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 11</span>
+        <span>Versão 12</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2825,7 +2825,11 @@ index-versao-11.html
         }
 
         function finalizarMusicaAgora() {
-            if (!sistemaNotaAtivo || !musicaAtual || encerramentoJaProcessadoNestaMusica) return;
+            if (!musicaAtual) return;
+            encerramentoJaProcessadoNestaMusica = false;
+            sistemaNotaAtivo = true;
+            try { localStorage.setItem('sistemaNotaAtivo', 'true'); } catch (e) {}
+            sincronizarCheckboxSistemaNota();
             encerrarMusicaAtual('manual');
         }
 
@@ -2929,6 +2933,7 @@ index-versao-11.html
                 pararMonitorPreload();
                 atualizarVisibilidadeSlotsTV();
                 try {
+                    if (typeof player.seekTo === 'function') player.seekTo(0, true);
                     if (typeof player.unMute === 'function') player.unMute();
                     if (typeof player.setVolume === 'function') player.setVolume(100);
                     if (typeof player.playVideo === 'function') player.playVideo();
@@ -3315,4 +3320,4 @@ index-versao-11.html
     </script>
 </body>
 </html>
-Exibindo index-versao-11.html…
+Exibindo index-versao-12.html…
