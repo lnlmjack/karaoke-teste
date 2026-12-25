@@ -1,9 +1,11 @@
+index-v2.54-completo.html
+100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.53</title>
+    <title>Painel do DJ - Karaokê | v2.54</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -51,7 +53,8 @@
         .fila-resumo.incompleto { border-color: #8a6d1f; background: #29230f; color: #ffe9a8; }
         .fila-resumo.limite-excedido { border-color: #ff5252; background: #351719; color: #ffe0e0; }
         .preload-box { margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: #10242e; border: 1px solid #245568; }
-        .preload-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: bold; color: #00d2ff; margin-bottom: 5px; }
+        .preload-topo { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10px; font-weight: bold; color: #00d2ff; margin-bottom: 4px; white-space: nowrap; overflow: hidden; }
+        .preload-topo span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .preload-trilha { width: 100%; height: 7px; background: #0a141a; border-radius: 999px; overflow: hidden; border: 1px solid #2c4a58; }
         .preload-barra { height: 100%; width: 0%; background: linear-gradient(90deg, #ffeb3b, #00d2ff); transition: width 0.25s ease; }
         .aviso-busca-bloqueios { margin: 8px 0; padding: 8px; border-radius: 5px; background: #33220e; border: 1px solid #9b5d13; color: #ffd18a; font-size: 12px; }
@@ -334,7 +337,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.53</span>
+        <span>v2.54</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -544,7 +547,7 @@
             const cor = pronto ? '#00d2ff' : '#ffeb3b';
             box.style.display = 'block';
             box.style.borderColor = cor;
-            box.innerHTML = `<div class="preload-topo" style="color:${cor};"><span>${pronto ? `✅ Buffer pronto (Slot ${statusPreloadAtual.slot})` : `⏳ Carregando buffer real (Slot ${statusPreloadAtual.slot})`}</span><span>${pct}%</span></div><div class="preload-trilha"><div class="preload-barra" style="width:${pct}%;"></div></div>`;
+            box.innerHTML = `<div class="preload-topo" style="color:${cor};"><span>${pronto ? `✅ Buffer pronto (${statusPreloadAtual.slot})` : `⏳ Bufferizando (${statusPreloadAtual.slot})`}</span><span>${pct}%</span></div><div class="preload-trilha"><div class="preload-barra" style="width:${pct}%;"></div></div>`;
         }
         function pararMonitorPreload() {
             if (timerPreloadMonitor) { clearInterval(timerPreloadMonitor); timerPreloadMonitor = null; }
@@ -569,10 +572,6 @@
                 publicarStatusPreload({ videoId: vid, status: 'aguardando_tv', pct: 0, slot: 'B' });
                 return;
             }
-            if (slotBProntoParaVideoId === vid && statusPreloadAtual.videoId === vid && statusPreloadAtual.status === 'pronto') {
-                atualizarBarraPreloadFila();
-                return;
-            }
             if (ultimoVideoPreloadIniciado !== vid) {
                 ultimoVideoPreloadIniciado = vid;
                 ultimoPctPreloadPublicado = -1;
@@ -580,20 +579,9 @@
                 publicarStatusPreload({ videoId: vid, status: 'carregando', pct: 0, slot: 'B' });
                 try {
                     playerPreload.mute();
-                    // Dá load direto (mudo) para o YouTube iniciar o download do buffer enquanto a música atual toca
                     playerPreload.loadVideoById({ videoId: vid, startSeconds: 0 });
+                    if (typeof playerPreload.setPlaybackRate === 'function') playerPreload.setPlaybackRate(2);
                 } catch (e) {}
-                // Após 1,6s tocando mudo em segundo plano, pausa e mantém o buffer preenchido na memória
-                timerAquecimentoPreload = setTimeout(() => {
-                    try {
-                        if (playerPreload && typeof playerPreload.pauseVideo === 'function') {
-                            playerPreload.pauseVideo();
-                        }
-                        if (playerPreload && typeof playerPreload.seekTo === 'function') {
-                            playerPreload.seekTo(0, true);
-                        }
-                    } catch (err) {}
-                }, 1600);
             }
             let ciclosSemAvanco = 0;
             let ultimaFrac = -1;
@@ -604,8 +592,7 @@
                 }
                 const frac = Number(playerPreload.getVideoLoadedFraction()) || 0;
                 const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
-                // Marca como pronto a partir de 5% (já suficiente para começar sem travar)
-                const pronto = pct >= 5;
+                const pronto = pct >= 20;
                 if (pronto) slotBProntoParaVideoId = vid;
                 if (pct !== ultimoPctPreloadPublicado || (pronto && statusPreloadAtual.status !== 'pronto')) {
                     ultimoPctPreloadPublicado = pct;
@@ -616,10 +603,28 @@
                         slot: 'B'
                     });
                 }
+                // Quando atingir 100%, pausa e volta para o início pronto para tocar
+                if (pct >= 100) {
+                    try {
+                        playerPreload.pauseVideo();
+                        playerPreload.seekTo(0, true);
+                        if (typeof playerPreload.setPlaybackRate === 'function') playerPreload.setPlaybackRate(1);
+                    } catch (e) {}
+                    pararMonitorPreload();
+                    return;
+                }
+                // Se o player pausou sozinho antes de encher o buffer, retoma mudo para continuar puxando
+                try {
+                    const st = typeof playerPreload.getPlayerState === 'function' ? playerPreload.getPlayerState() : -1;
+                    if (st === 2 && ciclosSemAvanco >= 3) {
+                        playerPreload.mute();
+                        playerPreload.playVideo();
+                    }
+                } catch (e) {}
                 if (Math.abs(frac - ultimaFrac) < 0.005) ciclosSemAvanco++;
                 else ciclosSemAvanco = 0;
                 ultimaFrac = frac;
-                if (pct >= 100 || ciclosSemAvanco >= 20) pararMonitorPreload();
+                if (ciclosSemAvanco >= 40) pararMonitorPreload();
             }, 700);
         }
 
@@ -1488,4 +1493,4 @@
     </script>
 </body>
 </html>
-Exibindo index-v2.53-completo.html…
+Exibindo index-v2.54-completo.html…
