@@ -1,11 +1,11 @@
-index-versao-15.html
+index-versao-16.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 15</title>
+    <title>Painel do DJ - Karaokê | Versão 16</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-15.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 15</span>
+        <span>Versão 16</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -1183,7 +1183,8 @@ index-versao-15.html
             const limiteHoje = new Date(agora);
             limiteHoje.setHours(horaCorte, minutoCorte, 0, 0);
             const segundosRestantes = Math.max(0, Math.floor((limiteHoje.getTime() - agora.getTime()) / 1000));
-            const duracoes = Array.isArray(filaDeReproducao) ? filaDeReproducao
+            const filaSegura = (typeof filaDeReproducao !== 'undefined' && Array.isArray(filaDeReproducao)) ? filaDeReproducao : [];
+            const duracoes = filaSegura
                 .map(musica => Number(musica.duracaoSegundos))
                 .filter(segundos => Number.isFinite(segundos) && segundos > 0) : [];
             const duracaoConhecida = duracoes.reduce((soma, segundos) => soma + segundos, 0);
@@ -3144,6 +3145,7 @@ index-versao-15.html
         function atualizarResumoFila() {
             const el = document.getElementById('resumo-fila');
             if (!el) return;
+            if (typeof filaDeReproducao === 'undefined' || !Array.isArray(filaDeReproducao)) return;
             const total = filaDeReproducao.length;
             const duracoes = filaDeReproducao.map(m => Number(m.duracaoSegundos)).filter(s => Number.isFinite(s) && s > 0);
             const soma = duracoes.reduce((a,b) => a+b, 0);
@@ -3402,4 +3404,4 @@ index-versao-15.html
     </script>
 </body>
 </html>
-Exibindo index-versao-15.html…
+Exibindo index-versao-16.html…
