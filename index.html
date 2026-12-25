@@ -1,11 +1,11 @@
-index-versao-1.html
+index-versao-3.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 1</title>
+    <title>Painel do DJ - Karaokê | Versão 3</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -173,7 +173,12 @@ index-versao-1.html
         .btn-confirmar { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px;}
         .btn-cancelar { width: 100%; padding: 12px; background: #e52d27; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px;}
         .btn-limpar-cantores { margin-top: 15px; background: transparent; border: none; color: #aaa; text-decoration: underline; cursor: pointer; font-size: 12px; width: 100%; text-align: center;}
-    </style>
+    
+        .preload-box { margin-top: 7px; padding: 6px 8px; border-radius: 6px; background: #10242e; border: 1px solid #245568; }
+        .preload-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: bold; color: #00d2ff; margin-bottom: 5px; }
+        .preload-trilha { width: 100%; height: 8px; background: #0a141a; border-radius: 999px; overflow: hidden; border: 1px solid #2c4a58; }
+        .preload-barra { height: 100%; width: 0%; background: linear-gradient(90deg, #ffeb3b, #00d2ff); transition: width 0.25s ease; }
+</style>
 </head>
 <body>
 
@@ -389,7 +394,7 @@ index-versao-1.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 1</span>
+        <span>Versão 3</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -1923,6 +1928,7 @@ index-versao-1.html
                     <div id="proximo-overlay">
                         <p class="prox-titulo">Próximo na Fila</p>
                         <p id="prox-nome-txt" class="prox-nome">--</p>
+                        <p id="prox-buffer-txt" style="font-size:10px;color:#00d2ff;margin:4px 0 0 0;font-weight:bold;display:none;"></p>
                     </div>
 
                     <div id="cantor-overlay"></div>
@@ -2191,10 +2197,64 @@ index-versao-1.html
             } catch (e) {}
         }
 
+        let preloadPct = 0;
+        let preloadTimer = null;
+
+        function pararMonitorPreload() {
+            if (preloadTimer) {
+                clearInterval(preloadTimer);
+                preloadTimer = null;
+            }
+        }
+
+        function lerFracaoBufferReserva() {
+            const reserva = getPlayerReserva();
+            if (!reserva || typeof reserva.getVideoLoadedFraction !== 'function') return null;
+            try {
+                const frac = Number(reserva.getVideoLoadedFraction());
+                if (!Number.isFinite(frac) || frac < 0) return null;
+                return Math.max(0, Math.min(100, Math.round(frac * 100)));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function iniciarMonitorPreload(vid) {
+            pararMonitorPreload();
+            let ticks = 0;
+            preloadTimer = setInterval(() => {
+                ticks++;
+                if (!filaDeReproducao.length || String(filaDeReproducao[0].videoId || '').trim() !== vid) {
+                    pararMonitorPreload();
+                    return;
+                }
+                const pctReal = lerFracaoBufferReserva();
+                if (pctReal !== null && pctReal > preloadPct) {
+                    preloadPct = pctReal;
+                }
+                if (preloadPct >= 99) {
+                    preloadPct = 100;
+                    preloadStatus = 'pronto';
+                } else if (pctReal !== null && pctReal >= 15) {
+                    preloadStatus = 'pronto';
+                }
+                atualizarBadgePreloadFila();
+                if (ticks >= 45 && preloadStatus === 'carregando') {
+                    preloadStatus = 'pronto';
+                    atualizarBadgePreloadFila();
+                    pararMonitorPreload();
+                }
+            }, 500);
+        }
+
         function preCarregarProximaDaFila() {
             if (!playerA || !playerB || !Array.isArray(filaDeReproducao) || filaDeReproducao.length === 0) {
                 preloadedVideoId = null;
                 preloadStatus = 'vazio';
+                preloadPct = 0;
+                pararMonitorPreload();
+                preloadPct = 0;
+                pararMonitorPreload();
                 atualizarBadgePreloadFila();
                 return;
             }
@@ -2203,10 +2263,14 @@ index-versao-1.html
             if (!vid || vid.length !== 11) {
                 preloadedVideoId = null;
                 preloadStatus = 'vazio';
+                preloadPct = 0;
+                pararMonitorPreload();
+                preloadPct = 0;
+                pararMonitorPreload();
                 atualizarBadgePreloadFila();
                 return;
             }
-            if (preloadedVideoId === vid && preloadStatus === 'pronto') {
+            if (preloadedVideoId === vid) {
                 atualizarBadgePreloadFila();
                 return;
             }
@@ -2215,17 +2279,14 @@ index-versao-1.html
             try {
                 preloadStatus = 'carregando';
                 preloadedVideoId = vid;
+                preloadPct = 0;
                 atualizarBadgePreloadFila();
                 if (typeof reserva.mute === 'function') reserva.mute();
                 reserva.cueVideoById(vid);
-                setTimeout(() => {
-                    if (preloadedVideoId === vid) {
-                        preloadStatus = 'pronto';
-                        atualizarBadgePreloadFila();
-                    }
-                }, 1000);
+                iniciarMonitorPreload(vid);
             } catch (e) {
                 preloadStatus = 'vazio';
+                preloadPct = 0;
                 atualizarBadgePreloadFila();
             }
         }
@@ -2233,36 +2294,54 @@ index-versao-1.html
         function atualizarBadgePreloadFila() {
             const primeiroItem = document.querySelector('#fila .item-fila');
             if (!primeiroItem) return;
-            const antiga = primeiroItem.querySelector('.badge-preload');
-            if (antiga) antiga.remove();
+            const antigaBox = primeiroItem.querySelector('.preload-box');
+            if (antigaBox) antigaBox.remove();
+            const antigaBadge = primeiroItem.querySelector('.badge-preload');
+            if (antigaBadge) antigaBadge.remove();
+            primeiroItem.classList.remove('preload-pronto');
             if (!filaDeReproducao.length) return;
             const proxima = filaDeReproducao[0];
-            if (preloadedVideoId !== proxima.videoId) return;
-            const badge = document.createElement('span');
-            badge.className = 'badge-preload';
-            if (preloadStatus === 'carregando') {
-                badge.textContent = '⏳ Carregando em segundo plano...';
-                badge.style.color = '#ffeb3b';
-                badge.style.borderColor = '#ffeb3b';
-                badge.style.background = '#332b00';
-            } else if (preloadStatus === 'pronto') {
-                badge.textContent = '✅ Pré-carregado (Slot ' + (slotAtivo === 'A' ? 'B' : 'A') + ')';
-                badge.style.color = '#00d2ff';
-                badge.style.borderColor = '#00d2ff';
-                badge.style.background = '#103240';
-                primeiroItem.classList.add('preload-pronto');
-            } else {
-                return;
-            }
+            if (preloadedVideoId !== proxima.videoId || preloadStatus === 'vazio') return;
+
+            const slotReserva = slotAtivo === 'A' ? 'B' : 'A';
+            const pct = Math.max(0, Math.min(100, Number(preloadPct) || 0));
+            const pronto = preloadStatus === 'pronto';
+            if (pronto) primeiroItem.classList.add('preload-pronto');
+
+            const box = document.createElement('div');
+            box.className = 'preload-box';
+            box.style.borderColor = pronto ? '#00d2ff' : '#ffeb3b';
+            box.innerHTML = `
+                <div class="preload-topo" style="color:${pronto ? '#00d2ff' : '#ffeb3b'};">
+                    <span>${pronto ? `✅ Pré-carregado (Slot ${slotReserva})` : `⏳ Carregando (Slot ${slotReserva})`}</span>
+                    <span>${pct}%</span>
+                </div>
+                <div class="preload-trilha">
+                    <div class="preload-barra" style="width:${pct}%;"></div>
+                </div>
+            `;
             const dados = primeiroItem.querySelector('.fila-dados');
-            if (dados) dados.appendChild(badge);
+            if (dados) dados.appendChild(box);
+
+            if (telaTV && !telaTV.closed) {
+                try {
+                    const elBuf = telaTV.document.getElementById('prox-buffer-txt');
+                    if (elBuf) {
+                        elBuf.style.display = 'block';
+                        elBuf.style.color = pronto ? '#00d2ff' : '#ffeb3b';
+                        elBuf.textContent = pronto ? `Buffer pronto (Slot ${slotReserva}): ${pct}%` : `Carregando buffer (Slot ${slotReserva}): ${pct}%`;
+                    }
+                } catch (e) {}
+            }
         }
+
+
 
         function iniciarPlayer(YT_API) {
             const criarEventos = (slot) => ({
                 'onStateChange': e => {
                     if (slot !== slotAtivo) {
-                        if (e.data === 5 && preloadedVideoId) {
+                        if ((e.data === 5 || e.data === 3 || e.data === 2) && preloadedVideoId) { const f = lerFracaoBufferReserva(); if (f !== null && f > preloadPct) preloadPct = f;
                             preloadStatus = 'pronto';
                             atualizarBadgePreloadFila();
                         }
@@ -2787,6 +2866,8 @@ index-versao-1.html
             if (preloadedVideoId === videoIdReal) {
                 preloadedVideoId = null;
                 preloadStatus = 'vazio';
+                preloadPct = 0;
+                pararMonitorPreload();
             }
             atualizarVisibilidadeSlotsTV();
             if (player && typeof player.loadVideoById === 'function') {
@@ -3137,4 +3218,4 @@ index-versao-1.html
     </script>
 </body>
 </html>
-Exibindo index-versao-1.html…
+Exibindo index-versao-3.html…
