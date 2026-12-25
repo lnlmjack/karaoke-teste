@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.52</title>
+    <title>Painel do DJ - Karaokê | v2.53</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -334,7 +334,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.52</span>
+        <span>v2.53</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -499,6 +499,7 @@
         let timerAquecimentoPreload = null;
         let ultimoPctPreloadPublicado = -1;
         let ultimoVideoPreloadIniciado = '';
+        let slotBProntoParaVideoId = '';
         let transicaoFilaTimer = null;
         let timerNota = null;
         let timerRoletaNota = null;
@@ -554,6 +555,7 @@
             if (!filaDeReproducao.length) {
                 ultimoVideoPreloadIniciado = '';
                 ultimoPctPreloadPublicado = -1;
+                slotBProntoParaVideoId = '';
                 publicarStatusPreload({ videoId: '', status: 'vazio', pct: 0, slot: 'B' });
                 return;
             }
@@ -563,34 +565,35 @@
                 publicarStatusPreload({ videoId: '', status: 'vazio', pct: 0, slot: 'B' });
                 return;
             }
-            if (!playerPreload || typeof playerPreload.cueVideoById !== 'function') {
+            if (!playerPreload || typeof playerPreload.loadVideoById !== 'function') {
                 publicarStatusPreload({ videoId: vid, status: 'aguardando_tv', pct: 0, slot: 'B' });
                 return;
             }
-            if (statusPreloadAtual.videoId === vid && statusPreloadAtual.status === 'pronto') {
+            if (slotBProntoParaVideoId === vid && statusPreloadAtual.videoId === vid && statusPreloadAtual.status === 'pronto') {
                 atualizarBarraPreloadFila();
                 return;
             }
             if (ultimoVideoPreloadIniciado !== vid) {
                 ultimoVideoPreloadIniciado = vid;
                 ultimoPctPreloadPublicado = -1;
+                slotBProntoParaVideoId = '';
                 publicarStatusPreload({ videoId: vid, status: 'carregando', pct: 0, slot: 'B' });
                 try {
                     playerPreload.mute();
-                    playerPreload.cueVideoById({ videoId: vid, startSeconds: 0 });
+                    // Dá load direto (mudo) para o YouTube iniciar o download do buffer enquanto a música atual toca
+                    playerPreload.loadVideoById({ videoId: vid, startSeconds: 0 });
                 } catch (e) {}
+                // Após 1,6s tocando mudo em segundo plano, pausa e mantém o buffer preenchido na memória
                 timerAquecimentoPreload = setTimeout(() => {
                     try {
-                        if (!playerPreload || typeof playerPreload.getVideoLoadedFraction !== 'function') return;
-                        if ((Number(playerPreload.getVideoLoadedFraction()) || 0) < 0.05 && typeof playerPreload.playVideo === 'function') {
-                            playerPreload.mute();
-                            playerPreload.playVideo();
-                            timerAquecimentoPreload = setTimeout(() => {
-                                try { if (playerPreload && typeof playerPreload.pauseVideo === 'function') playerPreload.pauseVideo(); } catch (err) {}
-                            }, 1800);
+                        if (playerPreload && typeof playerPreload.pauseVideo === 'function') {
+                            playerPreload.pauseVideo();
+                        }
+                        if (playerPreload && typeof playerPreload.seekTo === 'function') {
+                            playerPreload.seekTo(0, true);
                         }
                     } catch (err) {}
-                }, 2500);
+                }, 1600);
             }
             let ciclosSemAvanco = 0;
             let ultimaFrac = -1;
@@ -601,7 +604,9 @@
                 }
                 const frac = Number(playerPreload.getVideoLoadedFraction()) || 0;
                 const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
-                const pronto = pct >= 15;
+                // Marca como pronto a partir de 5% (já suficiente para começar sem travar)
+                const pronto = pct >= 5;
+                if (pronto) slotBProntoParaVideoId = vid;
                 if (pct !== ultimoPctPreloadPublicado || (pronto && statusPreloadAtual.status !== 'pronto')) {
                     ultimoPctPreloadPublicado = pct;
                     publicarStatusPreload({
@@ -614,8 +619,8 @@
                 if (Math.abs(frac - ultimaFrac) < 0.005) ciclosSemAvanco++;
                 else ciclosSemAvanco = 0;
                 ultimaFrac = frac;
-                if (pct >= 100 || ciclosSemAvanco >= 25) pararMonitorPreload();
-            }, 800);
+                if (pct >= 100 || ciclosSemAvanco >= 20) pararMonitorPreload();
+            }, 700);
         }
 
         // ============================================================
@@ -1326,6 +1331,7 @@
                 if (statusPreloadAtual.videoId === prox.videoId) {
                     ultimoVideoPreloadIniciado = '';
                     ultimoPctPreloadPublicado = -1;
+                    slotBProntoParaVideoId = '';
                     publicarStatusPreload({ videoId: '', status: 'vazio', pct: 0, slot: 'B' });
                 }
                 salvarFaixaEmReproducao(prox); persistirFilaLocal(); atualizarTelaFila(); iniciarMusica(prox);
@@ -1482,4 +1488,4 @@
     </script>
 </body>
 </html>
-Exibindo index-v2.52-completo.html…
+Exibindo index-v2.53-completo.html…
