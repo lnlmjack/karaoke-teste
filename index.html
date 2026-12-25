@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.57</title>
+    <title>Painel do DJ - Karaokê | v2.58</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -335,7 +335,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.57</span>
+        <span>v2.58</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -1432,24 +1432,45 @@
             const div = document.getElementById('resultados');
             div.innerHTML = '<p style="color:#00d2ff;">Buscando versões karaokê no YouTube...</p>';
             try {
-                const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=25&q=${encodeURIComponent('"' + termo + '" karaoke')}&type=video&order=relevance&key=${API_KEY}`);
+                const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=30&q=${encodeURIComponent(termo + ' karaoke -oficial -clipe -live')}&type=video&order=relevance&key=${API_KEY}`);
                 const dados = await res.json();
-                const itens = (Array.isArray(dados.items) ? dados.items : []).filter(v => !videosComFalha[v.id.videoId]);
-                if (!itens.length) { div.innerHTML = '<p style="color:#e52d27;">Nenhum vídeo disponível encontrado.</p>'; return; }
+                const itensBrutos = (Array.isArray(dados.items) ? dados.items : []).filter(v => v && v.id && v.id.videoId && !videosComFalha[v.id.videoId]);
+                if (!itensBrutos.length) { div.innerHTML = '<p style="color:#e52d27;">Nenhum vídeo disponível encontrado.</p>'; return; }
                 let mapaDur = {};
-                try { mapaDur = await obterDuracoesVideos(itens.map(v => v.id.videoId)); } catch (e) {}
+                try { mapaDur = await obterDuracoesVideos(itensBrutos.map(v => v.id.videoId)); } catch (e) {}
                 const norm = t => String(t||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+                const ehKaraoke = v => {
+                    const txt = norm((v.snippet?.title || '') + ' ' + (v.snippet?.channelTitle || ''));
+                    return txt.includes('karaoke') || txt.includes('playback') || txt.includes('instrumental') || txt.includes('versao karaoke');
+                };
+                const itensKaraoke = itensBrutos.filter(ehKaraoke);
+                const baseItens = itensKaraoke.length ? itensKaraoke : itensBrutos;
+                const completos = baseItens.filter(v => !duracaoMuitoCurta(mapaDur[v.id.videoId]));
+                const itens = completos.length ? completos : baseItens;
+                const indiceCanal = v => {
+                    const ch = norm(v.snippet?.channelTitle || '');
+                    const tit = norm(v.snippet?.title || '');
+                    return canaisFavoritos.findIndex(c => {
+                        const fc = norm(c);
+                        return fc && (ch.includes(fc) || tit.includes(fc));
+                    });
+                };
                 itens.sort((a, b) => {
-                    const ia = canaisFavoritos.findIndex(c => norm(a.snippet.channelTitle).includes(norm(c)));
-                    const ib = canaisFavoritos.findIndex(c => norm(b.snippet.channelTitle).includes(norm(c)));
-                    return (ia<0?99:ia) - (ib<0?99:ib);
+                    const ia = indiceCanal(a);
+                    const ib = indiceCanal(b);
+                    const pa = ia < 0 ? 999 : ia;
+                    const pb = ib < 0 ? 999 : ib;
+                    if (pa !== pb) return pa - pb;
+                    const ka = ehKaraoke(a) ? 0 : 1;
+                    const kb = ehKaraoke(b) ? 0 : 1;
+                    return ka - kb;
                 });
                 div.innerHTML = '';
                 itens.forEach(v => {
                     const dur = mapaDur[v.id.videoId] || null, curta = duracaoMuitoCurta(dur);
                     const d = document.createElement('div');
                     d.className = curta ? 'item-resultado duracao-curta' : 'item-resultado';
-                    d.innerHTML = `<img src="${v.snippet.thumbnails.default.url}" alt="Thumb"><div class="info-resultado"><span class="titulo-video">${escaparTextoFila(v.snippet.title)}</span><span class="nome-canal">${escaparTextoFila(v.snippet.channelTitle)}</span><span class="duracao-video ${curta?'duracao-alerta':''}">⏱️ Duração: ${formatarDuracao(dur)}</span>${curta?'<span class="aviso-duracao-curta">⚠️ Muito curta (&lt; 2 min)</span>':''}</div>`;
+                    d.innerHTML = `<img src="${v.snippet.thumbnails.default.url}" alt="Thumb"><div class="info-resultado"><span class="titulo-video">${escaparTextoFila(v.snippet.title)}</span><span class="nome-canal">${escaparTextoFila(v.snippet.channelTitle)}</span><span class="duracao-video ${curta?'duracao-alerta':''}">⏱️ Duração: ${formatarDuracao(dur)}</span>${curta?'<span class="aviso-duracao-curta">⚠️ Esta música pode não estar completa</span>':''}</div>`;
                     if (curta) {
                         const btn = document.createElement('button'); btn.type='button'; btn.className='btn-bloquear-curta'; btn.textContent='🚫 Bloquear';
                         btn.onclick = ev => { ev.stopPropagation(); bloquearVideoCurto(v.id.videoId, v.snippet.title, v.snippet.channelTitle, dur); };
@@ -1541,6 +1562,20 @@
             if (cmd.acao === 'salvar_auto_aprovar') { autoAprovar = cmd.ativo === true; database.ref('configSistema/autoAprovar').set(autoAprovar).catch(()=>{}); const chk=document.getElementById('chkAutoAprovar'); if (chk) chk.checked=autoAprovar; if (autoAprovar) moverPedidosPendentesParaFila(); }
             else if (cmd.acao === 'aprovar_pedido' && cmd.key) { const i=pedidosPendentes.findIndex(p=>p.key===cmd.key); if (i!==-1) aprovarPedido(i); }
             else if (cmd.acao === 'rejeitar_pedido' && cmd.key) { database.ref('pedidos').child(cmd.key).remove().catch(()=>{}); }
+            else if (cmd.acao === 'adicionar_musica' && (cmd.videoId || cmd.titulo)) {
+                const nova = novaMusicaNaFila({
+                    videoId: String(cmd.videoId || ''),
+                    titulo: String(cmd.titulo || 'Música sem título'),
+                    cantor: String(cmd.cantor || 'Convidados'),
+                    canal: String(cmd.canal || ''),
+                    duracaoSegundos: cmd.duracaoSegundos || null
+                });
+                if (cmd.noTopo) filaDeReproducao.unshift(nova);
+                else filaDeReproducao.push(nova);
+                registrarNoPopUpPermanente(nova);
+                salvarCantorAutomaticamente(nova.cantor);
+                atualizarTelaFila();
+            }
             else if (cmd.acao === 'tocar_indice' && Number.isInteger(cmd.indice)) { tocarMusicaEspecifica(cmd.indice); }
             else if (cmd.acao === 'proxima') { tocarProxima(false); }
             else if (cmd.acao === 'pausar') { pausarMusicaAtual(); }
