@@ -1,5 +1,3 @@
-controle-v2.3.html
-100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -13,6 +11,7 @@ controle-v2.3.html
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #101014; color: #fff; margin: 0; padding: 0 0 92px 0; }
 
         #tela-login { position: fixed; inset: 0; background: #0b0b0f; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; }
+        #tela-login.oculto { display: none !important; }
         .login-card { width: 100%; max-width: 340px; background: #1c1c24; border: 1px solid #333; border-radius: 16px; padding: 28px 22px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.6); }
         .login-card h1 { margin: 0 0 6px; font-size: 22px; color: #00d2ff; }
         .login-card p { margin: 0 0 20px; font-size: 13px; color: #aaa; }
@@ -88,8 +87,8 @@ controle-v2.3.html
         <div class="login-card">
             <h1>🎛️ Controle DJ</h1>
             <p>Karaokê Parada 10.95 · v2.3</p>
-            <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="username">
-            <input type="password" id="login-pass" placeholder="Senha" autocomplete="current-password">
+            <input type="text" id="login-user" placeholder="Usuário" autocapitalize="none" autocomplete="off">
+            <input type="password" id="login-pass" placeholder="Senha" autocomplete="off">
             <button type="button" id="btn-entrar-login" onclick="entrar()">Entrar</button>
             <div id="login-erro">Usuário ou senha incorretos.</div>
         </div>
@@ -268,27 +267,6 @@ controle-v2.3.html
     </nav>
 
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
-            authDomain: "karaoke-parada.firebaseapp.com",
-            databaseURL: "https://karaoke-parada-default-rtdb.firebaseio.com",
-            projectId: "karaoke-parada",
-            storageBucket: "karaoke-parada.firebasestorage.app",
-            messagingSenderId: "379214932685",
-            appId: "1:379214932685:web:936382160fc3ec07751784"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const API_KEY = 'AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4';
-        const LIMITE_CURTA = 120;
-
-        function verificarSessao() {
-            try {
-                if (localStorage.getItem('controleDJLogado') === '1') {
-                    document.getElementById('tela-login').style.display = 'none';
-                }
-            } catch (e) {}
-        }
         function entrar() {
             const elUser = document.getElementById('login-user');
             const elPass = document.getElementById('login-pass');
@@ -298,21 +276,47 @@ controle-v2.3.html
             const p = (elPass ? elPass.value : '').trim();
             if (u === 'leonard' && p === '123') {
                 try { localStorage.setItem('controleDJLogado', '1'); } catch (e) {}
-                if (elTela) elTela.style.setProperty('display', 'none', 'important');
+                if (elTela) elTela.classList.add('oculto');
                 if (elErro) elErro.style.display = 'none';
-            } else {
-                if (elErro) {
-                    elErro.textContent = 'Usuário ou senha incorretos. Use leonard / 123.';
-                    elErro.style.display = 'block';
-                }
+            } else if (elErro) {
+                elErro.textContent = 'Usuário ou senha incorretos. Use leonard / 123.';
+                elErro.style.display = 'block';
             }
         }
         function sair() {
             try { localStorage.removeItem('controleDJLogado'); } catch (e) {}
             location.reload();
         }
-        document.getElementById('login-pass').addEventListener('keypress', e => { if (e.key === 'Enter') entrar(); });
-        verificarSessao();
+        (function initLogin() {
+            try {
+                if (localStorage.getItem('controleDJLogado') === '1') {
+                    const elTela = document.getElementById('tela-login');
+                    if (elTela) elTela.classList.add('oculto');
+                }
+            } catch (e) {}
+            const pass = document.getElementById('login-pass');
+            if (pass) pass.addEventListener('keypress', e => { if (e.key === 'Enter') entrar(); });
+        })();
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBMLhTZc7qQLjE65L3BuW9e2ijvxObTxp8",
+            authDomain: "karaoke-parada.firebaseapp.com",
+            databaseURL: "https://karaoke-parada-default-rtdb.firebaseio.com",
+            projectId: "karaoke-parada",
+            storageBucket: "karaoke-parada.firebasestorage.app",
+            messagingSenderId: "379214932685",
+            appId: "1:379214932685:web:936382160fc3ec07751784"
+        };
+        let database = null;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+        } catch (e) {
+            console.warn('Falha ao iniciar Firebase no controle:', e);
+        }
+
+        const API_KEY = 'AIzaSyALlAfsayUGb0Y7CJrfinrPUqE6_QbEyU4';
+        const LIMITE_CURTA = 120;
 
         function mudarAba(nome, el) {
             document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
@@ -328,6 +332,7 @@ controle-v2.3.html
         }
 
         function enviarComando(obj) {
+            if (!database) return;
             database.ref('comandosDJ').push({ ...obj, ts: Date.now() });
         }
 
@@ -342,41 +347,67 @@ controle-v2.3.html
             return Number.isFinite(s) && s > 0 && s < LIMITE_CURTA;
         }
 
-        database.ref('statusAtual').on('value', snap => {
-            const st = snap.val();
-            document.getElementById('agora-titulo').textContent = (st && st.titulo) ? st.titulo : 'Nenhuma música tocando';
-            document.getElementById('agora-cantor').textContent = (st && st.cantor) ? ('🎤 ' + st.cantor) : '--';
-        });
+        if (database) {
+            database.ref('statusAtual').on('value', snap => {
+                const st = snap.val();
+                document.getElementById('agora-titulo').textContent = (st && st.titulo) ? st.titulo : 'Nenhuma música tocando';
+                document.getElementById('agora-cantor').textContent = (st && st.cantor) ? ('🎤 ' + st.cantor) : '--';
+            });
 
-        database.ref('votosAtual').on('value', snap => {
-            const votos = snap.val();
-            const c = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 };
-            if (votos) Object.values(votos).forEach(v => { if (c[v.tipo] !== undefined) c[v.tipo]++; });
-            Object.keys(c).forEach(k => { const el = document.getElementById('v-' + k); if (el) el.textContent = c[k]; });
-        });
+            database.ref('votosAtual').on('value', snap => {
+                const votos = snap.val();
+                const c = { ruim: 0, regular: 0, bom: 0, muitobom: 0, excelente: 0 };
+                if (votos) Object.values(votos).forEach(v => { if (c[v.tipo] !== undefined) c[v.tipo]++; });
+                Object.keys(c).forEach(k => { const el = document.getElementById('v-' + k); if (el) el.textContent = c[k]; });
+            });
 
-        database.ref('backupFila').on('value', snap => {
-            const fila = Array.isArray(snap.val()) ? snap.val() : [];
-            document.getElementById('qtd-fila').textContent = fila.length;
-            const div = document.getElementById('lista-fila');
-            if (!fila.length) { div.innerHTML = '<p style="color:#888;text-align:center;">Fila vazia.</p>'; return; }
-            div.innerHTML = fila.map((m, i) => `
-                <div class="item-lista ${ehCurta(m.duracaoSegundos) ? 'curta' : ''}">
-                    <div class="item-titulo">${i + 1}º — ${escapar(m.titulo)}</div>
-                    <div class="item-sub">🎤 ${escapar(m.cantor)}</div>
-                    <span class="duracao-txt ${ehCurta(m.duracaoSegundos) ? 'alerta' : ''}">⏱️ ${fmtDur(m.duracaoSegundos)}</span>
-                    ${ehCurta(m.duracaoSegundos) ? '<span class="alerta-curta">⚠️ Tempo pequeno (&lt; 2 min)</span>' : ''}
-                    <div class="item-acoes">
-                        <button class="btn-mini ok" onclick="enviarComando({acao:'tocar_indice',indice:${i}})">▶️</button>
-                        <button class="btn-mini" onclick="pedirPosicao(${i}, ${fila.length})">↕ Posição</button>
-                        <button class="btn-mini" onclick="editarCantor(${i}, '${escaparAttr(m.cantor)}')">✏️</button>
-                        ${i > 0 ? `<button class="btn-mini" onclick="enviarComando({acao:'subir',indice:${i}})">⬆️</button>` : ''}
-                        ${i < fila.length - 1 ? `<button class="btn-mini" onclick="enviarComando({acao:'descer',indice:${i}})">⬇️</button>` : ''}
-                        <button class="btn-mini del" onclick="if(confirm('Remover?')) enviarComando({acao:'remover',indice:${i}})">❌</button>
+            database.ref('backupFila').on('value', snap => {
+                const fila = Array.isArray(snap.val()) ? snap.val() : [];
+                document.getElementById('qtd-fila').textContent = fila.length;
+                const div = document.getElementById('lista-fila');
+                if (!fila.length) { div.innerHTML = '<p style="color:#888;text-align:center;">Fila vazia.</p>'; return; }
+                div.innerHTML = fila.map((m, i) => `
+                    <div class="item-lista ${ehCurta(m.duracaoSegundos) ? 'curta' : ''}">
+                        <div class="item-titulo">${i + 1}º — ${escapar(m.titulo)}</div>
+                        <div class="item-sub">🎤 ${escapar(m.cantor)}</div>
+                        <span class="duracao-txt ${ehCurta(m.duracaoSegundos) ? 'alerta' : ''}">⏱️ ${fmtDur(m.duracaoSegundos)}</span>
+                        ${ehCurta(m.duracaoSegundos) ? '<span class="alerta-curta">⚠️ Tempo pequeno (&lt; 2 min)</span>' : ''}
+                        <div class="item-acoes">
+                            <button class="btn-mini ok" onclick="enviarComando({acao:'tocar_indice',indice:${i}})">▶️</button>
+                            <button class="btn-mini" onclick="pedirPosicao(${i}, ${fila.length})">↕ Posição</button>
+                            <button class="btn-mini" onclick="editarCantor(${i}, '${escaparAttr(m.cantor)}')">✏️</button>
+                            ${i > 0 ? `<button class="btn-mini" onclick="enviarComando({acao:'subir',indice:${i}})">⬆️</button>` : ''}
+                            ${i < fila.length - 1 ? `<button class="btn-mini" onclick="enviarComando({acao:'descer',indice:${i}})">⬇️</button>` : ''}
+                            <button class="btn-mini del" onclick="if(confirm('Remover?')) enviarComando({acao:'remover',indice:${i}})">❌</button>
+                        </div>
                     </div>
-                </div>
-            `).join('');
-        });
+                `).join('');
+            });
+
+            database.ref('pedidos').on('value', snap => {
+                const lista = [];
+                snap.forEach(ch => lista.push({ key: ch.key, ...ch.val() }));
+                document.getElementById('qtd-pedidos').textContent = lista.length;
+                const div = document.getElementById('lista-pedidos');
+                if (!lista.length) { div.innerHTML = '<p style="color:#888;text-align:center;">Nenhum pedido pendente.</p>'; return; }
+                div.innerHTML = lista.map(p => {
+                    const curta = ehCurta(p.duracaoSegundos);
+                    return `
+                        <div class="item-lista pedido ${curta ? 'curta' : ''}">
+                            <div class="item-titulo">🎵 ${escapar(p.titulo)}</div>
+                            <div class="item-sub">🎤 ${escapar(p.cantor)}</div>
+                            <span class="duracao-txt ${curta ? 'alerta' : ''}">⏱️ ${fmtDur(p.duracaoSegundos)}</span>
+                            ${curta ? '<span class="alerta-curta">⚠️ Música curta — avise o espectador para escolher outra completa</span>' : ''}
+                            <div class="item-acoes">
+                                <button class="btn-mini ok" onclick="enviarComando({acao:'aprovar_pedido',key:'${p.key}'})">✅ Aprovar</button>
+                                ${curta ? `<button class="btn-mini warn" onclick="recusarEavisar('${p.key}')">💬 Recusar e avisar</button>` : ''}
+                                <button class="btn-mini del" onclick="enviarComando({acao:'rejeitar_pedido',key:'${p.key}'})">❌ Recusar</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
 
         function pedirPosicao(indice, total) {
             const resp = prompt(`Mover para qual posição? (1 a ${total})`, String(indice + 1));
@@ -390,31 +421,8 @@ controle-v2.3.html
             if (novo && novo.trim()) enviarComando({ acao: 'editar_cantor', indice: i, cantor: novo.trim() });
         }
 
-        database.ref('pedidos').on('value', snap => {
-            const lista = [];
-            snap.forEach(ch => lista.push({ key: ch.key, ...ch.val() }));
-            document.getElementById('qtd-pedidos').textContent = lista.length;
-            const div = document.getElementById('lista-pedidos');
-            if (!lista.length) { div.innerHTML = '<p style="color:#888;text-align:center;">Nenhum pedido pendente.</p>'; return; }
-            div.innerHTML = lista.map(p => {
-                const curta = ehCurta(p.duracaoSegundos);
-                return `
-                    <div class="item-lista pedido ${curta ? 'curta' : ''}">
-                        <div class="item-titulo">🎵 ${escapar(p.titulo)}</div>
-                        <div class="item-sub">🎤 ${escapar(p.cantor)}</div>
-                        <span class="duracao-txt ${curta ? 'alerta' : ''}">⏱️ ${fmtDur(p.duracaoSegundos)}</span>
-                        ${curta ? '<span class="alerta-curta">⚠️ Música curta — avise o espectador para escolher outra completa</span>' : ''}
-                        <div class="item-acoes">
-                            <button class="btn-mini ok" onclick="enviarComando({acao:'aprovar_pedido',key:'${p.key}'})">✅ Aprovar</button>
-                            ${curta ? `<button class="btn-mini warn" onclick="recusarEavisar('${p.key}')">💬 Recusar e avisar</button>` : ''}
-                            <button class="btn-mini del" onclick="enviarComando({acao:'rejeitar_pedido',key:'${p.key}'})">❌ Recusar</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        });
-
         function recusarEavisar(key) {
+            if (!database) return;
             const msg = prompt('Mensagem para o espectador:', 'Essa música está incompleta/curta. Por favor, escolha outra versão completa.');
             if (msg === null) return;
             database.ref('pedidos').child(key).update({
@@ -435,7 +443,7 @@ controle-v2.3.html
         };
         function dispararReacao(tipo) {
             const cfg = REACOES[tipo];
-            if (!cfg) return;
+            if (!cfg || !database) return;
             database.ref('reacoesTV').push({ tipo, ...cfg, ts: Date.now() + Math.random() });
         }
 
@@ -491,48 +499,88 @@ controle-v2.3.html
         }
 
         let estadoBloqueado = false;
-        database.ref('configSistema/bloqueado').on('value', s => {
-            estadoBloqueado = !!s.val();
-            const b = document.getElementById('btn-bloqueio');
-            b.textContent = estadoBloqueado ? 'Bloqueado' : 'Liberado';
-            b.className = 'btn-mini ' + (estadoBloqueado ? 'del' : 'ok');
-        });
-        function toggleBloqueio() { database.ref('configSistema/bloqueado').set(!estadoBloqueado); }
-
         let estadoNotas = true;
-        database.ref('configSistema/sistemaNotaAtivo').on('value', s => {
-            estadoNotas = s.exists() ? s.val() !== false : true;
-            const b = document.getElementById('btn-notas');
-            b.textContent = estadoNotas ? 'Ativo' : 'Desativado';
-            b.className = 'btn-mini ' + (estadoNotas ? 'ok' : 'del');
-        });
-        function toggleNotas() { database.ref('configSistema/sistemaNotaAtivo').set(!estadoNotas); }
-
         let estadoBlqHorario = true;
-        database.ref('configSistema/bloqueioHorarioAtivo').on('value', s => {
-            estadoBlqHorario = s.exists() ? s.val() !== false : true;
-            const b = document.getElementById('btn-blq-horario');
-            b.textContent = estadoBlqHorario ? 'Ativo' : 'Desativado';
-            b.className = 'btn-mini ' + (estadoBlqHorario ? 'ok' : 'del');
-        });
+        if (database) {
+            database.ref('configSistema/bloqueado').on('value', s => {
+                estadoBloqueado = !!s.val();
+                const b = document.getElementById('btn-bloqueio');
+                b.textContent = estadoBloqueado ? 'Bloqueado' : 'Liberado';
+                b.className = 'btn-mini ' + (estadoBloqueado ? 'del' : 'ok');
+            });
+
+            database.ref('configSistema/sistemaNotaAtivo').on('value', s => {
+                estadoNotas = s.exists() ? s.val() !== false : true;
+                const b = document.getElementById('btn-notas');
+                b.textContent = estadoNotas ? 'Ativo' : 'Desativado';
+                b.className = 'btn-mini ' + (estadoNotas ? 'ok' : 'del');
+            });
+
+            database.ref('configSistema/bloqueioHorarioAtivo').on('value', s => {
+                estadoBlqHorario = s.exists() ? s.val() !== false : true;
+                const b = document.getElementById('btn-blq-horario');
+                b.textContent = estadoBlqHorario ? 'Ativo' : 'Desativado';
+                b.className = 'btn-mini ' + (estadoBlqHorario ? 'ok' : 'del');
+            });
+
+            database.ref('configSistema/tempoPausaSegundos').on('value', s => {
+                const inp = document.getElementById('input-pausa');
+                if (inp && document.activeElement !== inp && s.exists()) inp.value = s.val();
+            });
+
+            database.ref('configSistema/horarioLimiteVotacao').on('value', s => {
+                const inp = document.getElementById('input-horario');
+                if (inp && document.activeElement !== inp && s.val()) inp.value = s.val();
+            });
+
+            database.ref('configSistema/canaisFavoritos').on('value', s => {
+                const canais = Array.isArray(s.val()) ? s.val() : [];
+                const div = document.getElementById('lista-canais-remoto');
+                div.innerHTML = canais.length ? canais.map((c, i) => `
+                    <div class="item-lista">
+                        <div class="item-titulo">${i + 1}º — ${escapar(c)}</div>
+                        <div class="item-acoes">
+                            ${i > 0 ? `<button class="btn-mini" onclick="enviarComando({acao:'mover_canal',indice:${i},delta:-1})">⬆️</button>` : ''}
+                            ${i < canais.length - 1 ? `<button class="btn-mini" onclick="enviarComando({acao:'mover_canal',indice:${i},delta:1})">⬇️</button>` : ''}
+                            <button class="btn-mini del" onclick="enviarComando({acao:'remover_canal',indice:${i}})">❌</button>
+                        </div>
+                    </div>
+                `).join('') : '<p style="color:#888;">Nenhum canal.</p>';
+            });
+
+            database.ref('configSistema/cantoresSalvos').on('value', s => {
+                const d = s.val();
+                const lista = (d && Array.isArray(d.lista)) ? d.lista.filter(Boolean) : (Array.isArray(d) ? d.filter(Boolean) : []);
+                const div = document.getElementById('lista-cantores-remoto');
+                div.innerHTML = lista.length ? lista.map(n => `<div class="item-lista"><div class="item-titulo">🎤 ${escapar(n)}</div></div>`).join('') : '<p style="color:#888;">Lista vazia.</p>';
+            });
+
+            database.ref('configSistema/videosComFalha').on('value', s => {
+                const obj = s.val() || {};
+                const entries = Object.entries(obj);
+                const div = document.getElementById('lista-bloqueios-remoto');
+                div.innerHTML = entries.length ? entries.map(([id, info]) => `
+                    <div class="item-lista curta">
+                        <div class="item-titulo">${escapar(info.titulo || id)}</div>
+                        <div class="item-sub">${escapar(info.motivo || 'Erro de reprodução')}</div>
+                        <button class="btn-mini ok" onclick="enviarComando({acao:'liberar_video_falha',videoId:'${id}'})">Liberar</button>
+                    </div>
+                `).join('') : '<p style="color:#888;">Nenhum vídeo bloqueado.</p>';
+            });
+        }
+
+        function toggleBloqueio() { if (database) database.ref('configSistema/bloqueado').set(!estadoBloqueado); }
+        function toggleNotas() { if (database) database.ref('configSistema/sistemaNotaAtivo').set(!estadoNotas); }
         function toggleBloqueioHorario() { enviarComando({ acao: 'salvar_bloqueio_horario', ativo: !estadoBlqHorario }); }
 
-        database.ref('configSistema/tempoPausaSegundos').on('value', s => {
-            const inp = document.getElementById('input-pausa');
-            if (inp && document.activeElement !== inp && s.exists()) inp.value = s.val();
-        });
         function salvarPausaRemoto() {
             const v = parseInt(document.getElementById('input-pausa').value, 10);
             if (isNaN(v) || v < 0) return alert('Tempo inválido.');
-            database.ref('configSistema/tempoPausaSegundos').set(v).catch(() => {});
+            if (database) database.ref('configSistema/tempoPausaSegundos').set(v).catch(() => {});
             enviarComando({ acao: 'salvar_pausa', tempo: v });
             alert('Pausa salva: ' + v + 's');
         }
 
-        database.ref('configSistema/horarioLimiteVotacao').on('value', s => {
-            const inp = document.getElementById('input-horario');
-            if (inp && document.activeElement !== inp && s.val()) inp.value = s.val();
-        });
         function salvarHorarioRemoto() {
             const h = document.getElementById('input-horario').value;
             if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) return alert('Horário inválido.');
@@ -579,20 +627,6 @@ controle-v2.3.html
             if (confirm('Deseja esvaziar a fila inteira?')) enviarComando({ acao: 'limpar_fila' });
         }
 
-        database.ref('configSistema/canaisFavoritos').on('value', s => {
-            const canais = Array.isArray(s.val()) ? s.val() : [];
-            const div = document.getElementById('lista-canais-remoto');
-            div.innerHTML = canais.length ? canais.map((c, i) => `
-                <div class="item-lista">
-                    <div class="item-titulo">${i + 1}º — ${escapar(c)}</div>
-                    <div class="item-acoes">
-                        ${i > 0 ? `<button class="btn-mini" onclick="enviarComando({acao:'mover_canal',indice:${i},delta:-1})">⬆️</button>` : ''}
-                        ${i < canais.length - 1 ? `<button class="btn-mini" onclick="enviarComando({acao:'mover_canal',indice:${i},delta:1})">⬇️</button>` : ''}
-                        <button class="btn-mini del" onclick="enviarComando({acao:'remover_canal',indice:${i}})">❌</button>
-                    </div>
-                </div>
-            `).join('') : '<p style="color:#888;">Nenhum canal.</p>';
-        });
         function adicionarCanalRemoto() {
             const inp = document.getElementById('input-canal');
             const nome = inp.value.trim();
@@ -601,29 +635,8 @@ controle-v2.3.html
             inp.value = '';
         }
 
-        database.ref('configSistema/cantoresSalvos').on('value', s => {
-            const d = s.val();
-            const lista = (d && Array.isArray(d.lista)) ? d.lista.filter(Boolean) : (Array.isArray(d) ? d.filter(Boolean) : []);
-            const div = document.getElementById('lista-cantores-remoto');
-            div.innerHTML = lista.length ? lista.map(n => `<div class="item-lista"><div class="item-titulo">🎤 ${escapar(n)}</div></div>`).join('') : '<p style="color:#888;">Lista vazia.</p>';
-        });
-
-        database.ref('configSistema/videosComFalha').on('value', s => {
-            const obj = s.val() || {};
-            const entries = Object.entries(obj);
-            const div = document.getElementById('lista-bloqueios-remoto');
-            div.innerHTML = entries.length ? entries.map(([id, info]) => `
-                <div class="item-lista curta">
-                    <div class="item-titulo">${escapar(info.titulo || id)}</div>
-                    <div class="item-sub">${escapar(info.motivo || 'Erro de reprodução')}</div>
-                    <button class="btn-mini ok" onclick="enviarComando({acao:'liberar_video_falha',videoId:'${id}'})">Liberar</button>
-                </div>
-            `).join('') : '<p style="color:#888;">Nenhum vídeo bloqueado.</p>';
-        });
-
         function escapar(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-        function escaparAttr(s) { return String(s || '').replace(/\/g,'\\').replace(/'/g,"\'").replace(/"/g,'&quot;'); }
+        function escaparAttr(s) { return String(s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
     </script>
 </body>
 </html>
-Exibindo controle-v2.3.html…
