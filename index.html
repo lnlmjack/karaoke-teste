@@ -1195,7 +1195,7 @@
             const limiteHoje = new Date(agora);
             limiteHoje.setHours(horaCorte, minutoCorte, 0, 0);
             const segundosRestantes = Math.max(0, Math.floor((limiteHoje.getTime() - agora.getTime()) / 1000));
-            const listaFila = (typeof filaDeReproducao !== 'undefined' && Array.isArray(filaDeReproducao)) ? filaDeReproducao : [];
+            const listaFila = Array.isArray(filaDeReproducao) ? filaDeReproducao : [];
             const duracoes = listaFila
                 .map(musica => Number(musica.duracaoSegundos))
                 .filter(segundos => Number.isFinite(segundos) && segundos > 0);
@@ -1604,7 +1604,7 @@
             }
         }
 
-        let filaDeReproducao = normalizarFila(lerJsonLocal('filaDeReproducao', []));
+        var filaDeReproducao = normalizarFila(lerJsonLocal('filaDeReproducao', []));
         let musicaEmReproducao = lerJsonLocal('musicaEmReproducao', null);
         if (musicaEmReproducao && typeof musicaEmReproducao === 'object') {
             musicaEmReproducao = novaMusicaNaFila(musicaEmReproducao);
@@ -2813,7 +2813,7 @@
 
         function atualizarResumoFila() {
             const el = document.getElementById('resumo-fila');
-            if (!el || typeof filaDeReproducao === 'undefined') return;
+            if (!el || !Array.isArray(filaDeReproducao)) return;
             const total = filaDeReproducao.length;
             const duracoes = filaDeReproducao.map(m => Number(m.duracaoSegundos)).filter(s => Number.isFinite(s) && s > 0);
             const soma = duracoes.reduce((a,b) => a+b, 0);
