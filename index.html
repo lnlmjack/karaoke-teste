@@ -1,11 +1,11 @@
-index-versao-7.html
+index-versao-8.html
 100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | Versão 7</title>
+    <title>Painel do DJ - Karaokê | Versão 8</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     
@@ -394,7 +394,7 @@ index-versao-7.html
     <div class="versao-app">
         <span id="display-nota-forcada" style="display: none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" title="Forçar Nota Específica">⚙️</span>
-        <span>Versão 7</span>
+        <span>Versão 8</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -2172,6 +2172,8 @@ index-versao-7.html
         let playerB = null;
         let slotAtivo = 'A';
         let preloadedVideoId = null;
+        let preloadSlot = null;
+        let preloadBufferCapturado = 0;
         let preloadStatus = 'vazio'; // 'vazio', 'carregando', 'pronto'
 
         function getPlayerAtivo() { return slotAtivo === 'A' ? playerA : playerB; }
@@ -2308,6 +2310,7 @@ index-versao-7.html
             try {
                 preloadStatus = 'carregando';
                 preloadedVideoId = vid;
+                preloadSlot = (slotAtivo === 'A') ? 'B' : 'A';
                 preloadPct = 0;
                 atualizarBadgePreloadFila();
                 if (typeof reserva.mute === 'function') reserva.mute();
@@ -2908,12 +2911,20 @@ index-versao-7.html
             videoEsperadoNaReproducao = videoIdReal;
 
             const pAnterior = getPlayerAtivo();
-            const usouPreload = (preloadedVideoId === videoIdReal && playerA && playerB);
+            const bufferAntesDaTroca = Math.max(preloadPct, lerFracaoBufferReserva() || 0);
+            const usouPreload = (preloadedVideoId === videoIdReal && playerA && playerB && preloadSlot && preloadSlot !== slotAtivo);
             if (usouPreload) {
-                try { if (pAnterior && typeof pAnterior.pauseVideo === 'function') pAnterior.pauseVideo(); } catch (e) {}
-                slotAtivo = (slotAtivo === 'A') ? 'B' : 'A';
+                try {
+                    if (pAnterior) {
+                        if (typeof pAnterior.mute === 'function') pAnterior.mute();
+                        if (typeof pAnterior.pauseVideo === 'function') pAnterior.pauseVideo();
+                    }
+                } catch (e) {}
+                slotAtivo = preloadSlot;
                 player = getPlayerAtivo();
+                preloadBufferCapturado = bufferAntesDaTroca;
                 preloadedVideoId = null;
+                preloadSlot = null;
                 preloadStatus = 'vazio';
                 preloadPct = 0;
                 pararMonitorPreload();
@@ -2925,6 +2936,8 @@ index-versao-7.html
                 } catch (e) {
                     console.warn('Falha ao dar play no slot pre-carregado:', e);
                 }
+                // Reaplica visibilidade após 150ms para evitar que o YouTube esconda o slot recém-ativado
+                setTimeout(atualizarVisibilidadeSlotsTV, 150);
                 setTimeout(() => {
                     try {
                         const st = (player && typeof player.getPlayerState === 'function') ? player.getPlayerState() : -1;
@@ -3254,7 +3267,7 @@ index-versao-7.html
             if (musicaAtual) {
                 htmlTocando = `
                     <div class="item-tocando-agora">
-                        <span class="ranking-agora-label">▶️ Tocando agora</span>
+                        <span class="ranking-agora-label">▶️ Tocando agora${preloadBufferCapturado > 0 ? ` · Buffer herdado: ${preloadBufferCapturado}%` : ''}</span>
                         <div class="ranking-titulo">🎵 ${escaparTextoFila(musicaAtual.titulo || 'Música sem título')}</div>
                         <span class="ranking-cantor">🎤 Voz: ${escaparTextoFila(musicaAtual.cantor || 'Convidados')}</span>
                         <div class="ranking-controles">
@@ -3287,4 +3300,4 @@ index-versao-7.html
     </script>
 </body>
 </html>
-Exibindo index-versao-7.html…
+Exibindo index-versao-8.html…
