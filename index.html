@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Painel do DJ - Karaokê | v2.56</title>
+    <title>Painel do DJ - Karaokê | v2.57</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <style>
@@ -335,7 +335,7 @@
     <div class="versao-app">
         <span id="display-nota-forcada" style="display:none;">Nota: -- |</span>
         <span onclick="definirNotaManual()" style="cursor:pointer;" title="Forçar Nota">⚙️</span>
-        <span>v2.56</span>
+        <span>v2.57</span>
     </div>
 
     <div id="fundo-modal-manual" onclick="fecharManual()"></div>
@@ -976,9 +976,9 @@
                 <title>TV - Parada 10.95</title>
                 <style>
                     body { margin: 0; background: #000; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 100vh; color: white; font-family: Arial; }
-                    .slot-tv { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; pointer-events: none; }
-                    .slot-tv.ativo { z-index: 5; opacity: 1; }
-                    .slot-tv.buffer { width: 320px; height: 180px; position: fixed; right: 16px; bottom: 16px; left: auto; top: auto; z-index: 2; opacity: 0.01; }
+                    .slot-tv { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; }
+                    .slot-tv.ativo { z-index: 5; opacity: 1; pointer-events: auto; }
+                    .slot-tv.buffer { width: 320px; height: 180px; position: fixed; right: 16px; bottom: 16px; left: auto; top: auto; z-index: 2; opacity: 0.01; pointer-events: none; }
                     #logo-bar { position: absolute !important; top: 0 !important; left: 0 !important; z-index: 25; pointer-events: none; display: flex; align-items: flex-start; }
                     #logo-bar img { height: 140px !important; width: auto !important; display: block; }
                     #logo-bar span { font-size: 34px; font-weight: 900; color: #fff; text-shadow: 3px 3px 10px #000; display: block; margin-top: 15px; margin-left: 15px; white-space: nowrap; }
@@ -1110,7 +1110,7 @@
             });
             try {
                 playerB = new YT_API.Player(telaTV.document.getElementById('player-preload'), {
-                    videoId: '', playerVars: { autoplay: 0, controls: 0, mute: 1 },
+                    videoId: '', playerVars: { autoplay: 0, controls: 1, fs: 0, mute: 1 },
                     events: {
                         ...criarEventosSlot('B'),
                         onReady: () => {
